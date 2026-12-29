@@ -238,6 +238,8 @@ function build(s) {
   if (eff > 4.5) warn.push(['bad', 'Объём больше 4,5 м³: печь 3,5 кВт не справится.']);
   const verdict = warn.some(w => w[0] === 'bad') ? 'bad' : warn.length ? 'mid' : 'ok';
 
+  // зеркалим по длине: дверь слева, печь, кабель и приток справа, вытяжка слева
+  for (const p of parts) p.x = D - p.x;
   // паллеты
   const nPal = packPallets(pcs, L, P), nClad = s.clad === 'pallet' ? Math.ceil(cladA / (.6 * L * P / 1e6)) : 0;
   // покупки
