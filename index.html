@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мини-сауна из паллет</title>
+<meta name="claude:search" content="Конструктор мини-сауны из паллет с пошаговой 3D-сборкой: 13 фаз, четыре варианта конструкции. Человек вводит размеры своих паллет и габариты, а размеры бани, число паллет, мощность печи и список покупок со ссылками пересчитываются. Есть решения по электрике, вентиляции, двери и утеплению. Синяя сцена, белые панели, русский язык.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1a30);--ink:light-dark(#12213d,#eaf1fc);--mut:light-dark(#4b5a75,#a9b9d4);--blue:#2f66b5;--deep:light-dark(#1d4a8f,#16345f);--rule:light-dark(#cfd9e8,#2b4166);--soft:light-dark(#e8f0fb,#14284a);--hot:light-dark(#c9371d,#ff7a5e);--ok:light-dark(#1c7a45,#6fd59b);--mid:light-dark(#8a5a00,#f3c25b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0;font-weight:700;text-wrap:balance}h2{font-size:clamp(25px,3vw,34px);line-height:1.12;margin:0 0 14px;text-wrap:balance}h3{font-size:19px;line-height:1.3;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}a{color:light-dark(#1d4a8f,#9cc3ff);text-underline-offset:3px}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:6px;padding:8px 14px}
+button:hover{border-color:currentColor}button[aria-pressed=true],button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header{background:var(--deep);color:#fff;padding:18px max(4vw,16px) 0}header .in{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between}
+nav{display:flex;gap:18px;overflow-x:auto}nav a{color:#fff;flex:none;padding:10px 0}
+#vars{background:var(--deep);padding:16px max(4vw,16px)}#vars .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#vars button{background:transparent;color:#fff;border-color:#ffffff66;text-align:left;padding:10px 12px;line-height:1.35}#vars button b,#vars button span{display:block}#vars button span{font-size:14px}
+#vars button[aria-pressed=true]{background:#fff;color:#12213d;border-color:#fff}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 340px;background:var(--blue)}
+#stage{position:relative;height:min(68vh,640px);min-height:430px;background:var(--blue)}#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#views{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}#views button{background:#fff;color:#12213d;border-color:#fff}#views button[aria-pressed=true]{background:#12213d;color:#fff;border-color:#12213d}
+#msg{position:absolute;inset:auto 16px 16px;color:#fff}
+#side{background:var(--bg);padding:16px 18px;display:grid;gap:12px;align-content:start}
+fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}legend{font-weight:600;padding:0 0 6px}label{font-size:14px;color:var(--mut);display:block}
+input[type=number],select{width:100%;height:44px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px}.wide{grid-column:1/-1}
+#build{grid-column:1/-1}#steps{background:var(--soft);padding:16px max(4vw,16px) 24px}
+#ctl{display:flex;gap:10px;align-items:center}#go{background:#c9371d;color:#fff;border-color:#c9371d;font-weight:600;flex:none}#bar{flex:1;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}
+#bar button{padding:0;min-height:44px;font-size:14px;border-radius:4px}#bar button.done{background:var(--blue);color:#fff;border-color:var(--blue)}#bar button[aria-current=true]{background:var(--ink);color:var(--bg)}
+#ph{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px 40px;margin-top:18px}#ph ol,#ph ul{margin:0;padding-left:22px}#ph li{margin-bottom:5px}
+#fig{display:grid;grid-template-columns:1.6fr 1.6fr 1fr 1fr 1fr;gap:18px 24px}#fig b{display:block;font-size:clamp(23px,2.5vw,31px);line-height:1.15;font-variant-numeric:tabular-nums}#fig span{color:var(--mut);font-size:15px}
+#warn{margin:20px 0 0;padding:0;list-style:none}#warn li{padding:3px 0;font-weight:500}.bad{color:var(--hot)}.mid{color:var(--mid)}.ok{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top}th{font-weight:600}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td small{display:block;color:var(--mut);font-size:14px}tr.cat td{font-weight:700;font-size:18px;padding-top:22px}tr.now td{background:var(--soft)}tr.got td:nth-child(n+2){opacity:.5}
+td input{width:22px;height:22px;margin:0;accent-color:#2f66b5}td label{display:grid;place-items:center;width:32px;height:32px}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;margin-bottom:8px}.sum{font-size:clamp(28px,3.4vw,40px);font-weight:700;font-variant-numeric:tabular-nums}
+.deep{background:var(--deep);color:#fff}.deep a{color:#cfe2ff}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px}.two h3{margin-top:4px}
+.say{font-size:19px;line-height:1.45;font-weight:500}.soft{background:var(--soft)}
+svg{width:100%;height:auto;display:block;max-width:560px}svg text{font:600 15px "Golos Text",Arial,sans-serif}
+@media(max-width:980px){#app{grid-template-columns:minmax(0,1fr)}#side{order:3}#side{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}#vars .in{grid-template-columns:repeat(2,minmax(0,1fr))}#fig{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){#stage{height:56vh;min-height:360px}#side,.two,#ph{grid-template-columns:minmax(0,1fr)}#ctl{flex-wrap:wrap}#bar{order:3;flex-basis:100%;grid-template-columns:repeat(7,minmax(0,1fr))}#go{flex:1}#fig{grid-template-columns:repeat(2,minmax(0,1fr))}
+#buy thead{display:none}#buy tr:not(.cat){display:grid;grid-template-columns:36px minmax(0,1fr) auto;padding:8px 0;border-bottom:1px solid var(--rule)}#buy tr:not(.cat) td{border:0;padding:2px 4px}#buy td.q{text-align:left;grid-column:2;grid-row:2;color:var(--mut)}#buy td.p{display:none}#buy td.s{grid-column:3;grid-row:1}}
+</style></head><body>
+<header><div class="in"><h1>Мини-сауна из паллет</h1><nav aria-label="Разделы"><a href="#build">Сборка</a><a href="#shop">Покупки</a><a href="#power">Электрика</a><a href="#air">Вентиляция</a><a href="#door">Дверь</a><a href="#warm">Утепление</a></nav></div></header>
+<div id="vars"><div class="in"></div></div>
+<main>
+<section id="app" aria-label="3D-модель и размеры">
+ <div id="stage"><div id="views"></div><p id="msg">Загружаю 3D…</p></div>
+ <form id="side">
+  <fieldset><legend>Ваши паллеты, мм</legend>
+   <label class="wide" for="preset">Тип<select id="preset"><option value="1200,800,144">Евро 1200 × 800 × 144</option><option value="1200,1000,150">Большая 1200 × 1000 × 150</option><option value="1140,1140,138">Квадратная 1140 × 1140 × 138</option><option value="800,600,144">Половинка 800 × 600 × 144</option><option value="">Свои размеры</option></select></label>
+   <label for="L">Длина<input id="L" type="number" inputmode="numeric" min="400" max="2000" step="1"></label><label for="P">Ширина<input id="P" type="number" inputmode="numeric" min="400" max="1500" step="1"></label><label for="H">Высота<input id="H" type="number" inputmode="numeric" min="90" max="200" step="1"></label>
+  </fieldset>
+  <fieldset><legend>Предел снаружи, мм</legend>
+   <label for="w">Глубина<input id="w" type="number" inputmode="numeric" min="900" max="2500" step="10"></label><label for="d">Вдоль сарая<input id="d" type="number" inputmode="numeric" min="1200" max="3000" step="10"></label><label for="h">Высота<input id="h" type="number" inputmode="numeric" min="2000" max="3000" step="10"></label>
+  </fieldset>
+  <fieldset><legend>Решения</legend>
+   <label class="wide" for="fit">Как подбирать размер<select id="fit"><option value="cut">На весь предел, паллеты пилим</option><option value="whole">Под целые паллеты в плане</option></select></label>
+   <label class="wide" for="clad">Наружная обшивка<select id="clad"><option value="buy">Купленная доска, обжечь</option><option value="pallet">Доски с лишних паллет, обжечь</option></select></label>
+   <label class="wide" for="door">Дверь<select id="door"><option value="diy">Самодельная утеплённая</option><option value="glass">Стеклянная 69 × 189 см</option></select></label>
+  </fieldset>
+ </form>
+<div id="build"><div id="steps"><div class="in"><div id="ctl"><button id="back" type="button">Назад</button><div id="bar"></div><button id="go" type="button">Следующая фаза</button></div><div id="ph" aria-live="polite"></div></div></div></div>
+</section>
+<section class="band"><div class="in"><h2 id="ttl"></h2><div id="fig"></div><ul id="warn"></ul></div></section>
+<section class="band soft" id="shop"><div class="in"><div class="top"><div><h2>Список покупок</h2><div class="sum" id="sum"></div></div><div><button id="copy" type="button">Скопировать список</button></div></div>
+<p id="pal"></p><p>Без доставки, газа, электрика и проводки в доме. Количество считается по 3D-модели, для досок с учётом раскроя; заложите ещё 5–10 % на брак.</p>
+<table id="buy"><thead><tr><th><span aria-hidden="true">✓</span></th><th>Что</th><th class="num">Сколько</th><th class="num">Цена</th><th class="num">Сумма</th></tr></thead><tbody></tbody></table>
+<h3 style="margin-top:28px">Проверка магазинов</h3>
+<p>Товары и цены найдены на страницах магазинов 29 декабря 2026 года. Многие страницы доступны мне только в копиях за октябрь–ноябрь 2026, поэтому перед заказом сверьте цену и наличие. Все ссылки ведут по https прямо в магазин. На вирусы сами сайты я не проверял, смотрел отзывы и реквизиты.</p>
+<p><b>Hornbach, Azalp, Vekto</b>: крупные нидерландские магазины. У Azalp 3,9 из 5 по 5 513 отзывам Trustpilot, у Vekto 4,8 по 13 044 и знак Thuiswinkel (по данным его сайта). <b>eSaunashop</b>: Литва, 4,1 по 251 отзыву. <b>BouwJeEigenSauna</b>: всего 4 отзыва, рейтинг 4,0. <b>Ampul</b>: Чехия, реквизиты на сайте есть, отзывов я не нашёл. В последних двух платите картой или PayPal, не прямым переводом.</p></div></section>
+<section class="band" id="power"><div class="in"><h2>Электрика: печь потянет обычная линия 230 В</h2>
+<p class="say" id="pw"></p>
+<div class="two">
+<div><h3>Лучше кабель в земле, чем удлинитель</h3><p>Harvia пишет, что печь подключают стационарно к коробке на стене и что линию печи нельзя вести через УЗО (aardlekschakelaar). А для розетки на улице УЗО 30 мА обычно обязательно. Поэтому розетка с удлинителем спорит с инструкцией печи.</p><p>Если всё же удлинитель: только резиновый H07RN-F 3 × 2,5 мм² с синими вилками CEE 16 А, размотан полностью, на земле не под дверью. И только если электрик письменно согласен с такой схемой.</p>
+<label for="el" style="color:inherit">В список покупок положить<select id="el"><option value="cable">Кабель в земле</option><option value="ext">Удлинитель CEE</option></select></label></div>
+<div><h3>Как провести от щитка</h3><ol style="margin:0;padding-left:22px"><li>Отдельная группа в щитке: автомат 16 А для печи 3,5 кВт или 10 А для 2,3 кВт.</li><li>По дому: через подпол (kruipruimte), если он есть. Иначе в кабель-канале по плинтусу или в трубе по фасаду.</li><li>Через наружную стену, дальше около 4 м траншеи глубиной 50–60 см, сигнальная лента сверху.</li><li>Бронированный кабель XMvK-as. Берите 4 × 2,5 мм²: он подойдёт и для 230 В, и для подключения BC35 к двум фазам.</li><li>На сауне выключатель и коробка не выше 50 см от пола, от неё к печи резиновый H07RN-F. ПВХ-провод к печи запрещён.</li></ol></div>
+<div><h3>Три фазы здесь не нужны</h3><p>Печь 6 кВт из прошлых заметок для такого объёма слишком большая: Harvia ставит BC35 на 2–4,5 м³, BC23 на 1,3–2,5 м³. Ваши три фазы пригодятся, чтобы посадить печь на менее загруженную.</p></div>
+<div><h3>Свет</h3><p>Блок питания 24 В оставьте в доме и положите второй тонкий кабель в ту же траншею. Лента только с допуском до 100 °C, под полком и за спинкой, не под потолком и не над печью. Обычная лента с IP67 жару не выдержит.</p></div>
+<div><h3>Длина кабеля</h3><label for="cable">От щитка до печи, м<input id="cable" type="number" inputmode="numeric" min="3" max="80" step="1" style="max-width:140px"></label><p id="drop" style="margin-top:8px"></p></div>
+<div><h3>Что спросить у электрика</h3><p>Свободное место в щитке, защиту линии печи без УЗО по её инструкции, заземление, глубину траншеи и акт проверки для страховки. Подключает печь только он.</p></div></div></div></section>
+<section class="band deep" id="air"><div class="in"><h2>Вентиляция: вход у печи внизу, выход по диагонали у полка</h2><div class="two"><div>
+<svg viewBox="0 0 560 360" role="img" aria-label="Схема: воздух входит внизу у печи и выходит по диагонали у полка"><rect x="40" y="30" width="480" height="290" fill="#f0cf9a" stroke="#fff" stroke-width="6"/><rect x="400" y="180" width="110" height="14" fill="#8a5b2a"/><rect x="497" y="194" width="10" height="122" fill="#8a5b2a"/><rect x="403" y="194" width="10" height="122" fill="#8a5b2a"/><rect x="66" y="204" width="66" height="94" fill="#59636c"/><path d="M66 204q8-16 17 0q8-16 17 0q8-16 16 0q8-16 16 0" fill="#33383c"/><rect x="30" y="286" width="20" height="24" fill="#12213d"/><rect x="510" y="212" width="20" height="24" fill="#12213d"/><path d="M54 306H100M98 190C100 80 180 64 290 70S396 120 400 160M424 224H500" fill="none" stroke="#c9371d" stroke-width="6"/><path d="M500 212l22 12-22 12zM394 154l7 22 9-20z" fill="#c9371d"/><g fill="#12213d"><text x="146" y="304">вход Ø 100 у пола</text><text x="146" y="250">печь</text><text x="352" y="262">выход</text><text x="318" y="282">60 см от пола</text><text x="414" y="172">полок</text><text x="196" y="102">горячий воздух</text></g></svg></div>
+<div><p>Электрическая печь кислород не сжигает, но люди дышат, а дереву надо сохнуть. Harvia требует менять воздух около 6 раз в час, здесь это примерно <b id="ach"></b> м³/ч: хватает двух отверстий Ø 100 мм без вентилятора.</p><p><b>Вход:</b> в передней стене за печью, около 10 см от пола.</p><p><b>Выход:</b> в боковой стене у дальнего края полка, около 60 см от пола, с деревянной заслонкой внутри. В стену сарая его не выведешь, поэтому сбоку.</p><p><b>Когда греете</b>, заслонку прикройте. <b>Когда паритесь</b>, откройте наполовину. <b>После</b> откройте всё и дверь на полчаса, чтобы дерево высохло.</p><p>Вход и выход одинаковой высоты не делайте: воздух пойдёт коротким путём.</p></div></div></div></section>
+<section class="band" id="door"><div class="in"><h2>Дверь: самодельная, утеплённая, наружу</h2><p class="say" id="dr"></p><div class="two">
+<div><h3>Самодельная</h3><p>Рама из бруска 44 × 44, внутри вата и фольга, с двух сторон вагонка. Стоит как две петли и остатки материалов, делается точно под низкий проём и держит тепло. Окошко возможно, но только из закалённого стекла.</p></div>
+<div><h3>Стеклянная</h3><p>Красивее и светлее, от 390 до 440 € в найденных магазинах. Но каждый м² стекла печь считает как лишние 1,2 м³ объёма. Переключите дверь в форме: печь, цена и проверка по высоте пересчитаются.</p></div>
+<div><h3>Правила для любой</h3><p>Открывается только наружу, без замка и защёлки: магнит или шариковый фиксатор, чтобы дверь открылась от толчка. Ручки деревянные с обеих сторон.</p></div>
+<div><h3>Что не брать</h3><p>Обычную межкомнатную дверь: её поведёт, клей и плёнка запахнут. Пластиковую тоже нет.</p></div></div></div></section>
+<section class="band soft" id="warm"><div class="in"><h2>Внутри фольга, снаружи дышащая плёнка</h2><div class="two">
+<div><h3>Порядок слоёв от улицы внутрь</h3><ol style="margin:0;padding-left:22px"><li>Обожжённая доска внахлёст</li><li>Дышащая мембрана: дождь не пускает, пар выпускает</li><li>Каркас с минеральной ватой</li><li>Алюминиевая фольга блеском внутрь, стыки проклеены</li><li>Зазор 1–2 см на рейке</li><li>Вагонка</li></ol></div>
+<div><h3>Почему не обычная плёнка</h3><p>Полиэтилен у потолка перегревается. Фольга для саун на бумажной основе держит жар и отражает тепло. Снаружи фольгу не ставьте: вода окажется заперта в стене.</p><p>Пенопласт в парную тоже нельзя: он плавится. Только каменная или стеклянная вата.</p></div>
+<div><h3>Обжиг досок</h3><p>Обжигайте до монтажа, на улице, на камнях, вдали от сарая: рядом с мембраной и ватой горелкой работать нельзя. Чёрный слой, щётка, масло. Рядом ведро воды или шланг. Берите дерево без пропитки: пропитанное жечь нельзя, дым ядовит.</p></div>
+<div><h3>Внутренняя вагонка</h3><p>Дешёвый вариант: ель, она может выделять смолу. Для полка и спинки, где касается кожа, осина или ольха: не жжётся и без смолы. Лаком и пропиткой внутри ничего не покрывать, OSB и фанеру внутрь не ставить.</p></div>
+<div><h3>Паллеты</h3><p>Только с клеймом HT, сухие, без пятен и запаха. С буквами MB не брать. Распиленный край теряет шашки, поэтому подставьте брусок 44 × 69 в каждый отрезанный торец.</p></div>
+<div><h3>Разрешение</h3><p>Во дворе за домом небольшая постройка до 3 м обычно не требует разрешения, но есть лимит площади двора. Проверьте адрес в Vergunningcheck на сайте Omgevingsloket и спросите страховую.</p></div></div>
+<h3 style="margin-top:28px">Источники</h3><p><a href="https://www.manualslib.de/manual/338971/Harvia-Bc23.html?page=18">Инструкция Harvia BC, электрика</a>, <a href="https://www.manualslib.de/manual/338971/Harvia-Bc23.html?page=14">вентиляция и объём</a>, <a href="https://mcgrp.ru/files/viewer/624122/10">таблица мощностей и кабелей</a>, <a href="https://support.harvia.com/hc/fi/articles/22159147219356-Voiko-kiukaan-s%C3%A4hk%C3%B6virtapiiriin-laittaa-ns-vikavirtasuojakytkimen-RCD">Harvia про УЗО</a>, <a href="https://www.manualslib.com/manual/3148082/Harvia-K10g.html?page=5">Harvia про утепление</a>, <a href="https://www.manualslib.com/manual/3120982/Harvia-Vega.html?page=8">Harvia про высоту отверстий</a>, <a href="https://iplo.nl/thema/bouw/bouwen-vergunning-melding/bijbehorende-bouwwerken/stappenplan-bepaling-vergunningvrij-bouwen/">IPLO о постройках без разрешения</a>.</p>
+<p><b>Проверить до покупки печи.</b> В инструкции BC минимальная высота парной 170 см, а на <a href="https://www.harvia.com/en/products/HCB350400S/vega-compact-bc35-35-kw-steel">сайте Harvia</a> для BC35 сейчас указано 200 см. Внутри у нас около 190. Спросите продавца, какая цифра верна для вашей партии, и отступы от печи берите из инструкции в коробке. Проходы 10 и 20 см и норма 50–55 см полка на человека в проверке выше: моя оценка, не норматив.</p></div></section>
+</main>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="model.js"></script><script src="scene.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), F = ['L', 'P', 'H', 'w', 'd', 'h', 'fit', 'clad', 'door', 'cable', 'el'], NUM = new Set(['L', 'P', 'H', 'w', 'd', 'h', 'cable']);
+const def = { v: 'full', L: 1200, P: 800, H: 144, w: 1400, d: 1500, h: 2300, fit: 'cut', clad: 'buy', door: 'diy', cable: 20, el: 'cable', ph: 3, view: 'auto', got: {} };
+let st = { ...def }; try { st = { ...def, ...JSON.parse(localStorage.getItem('sauna1') || '{}') }; } catch (e) {}
+if (!VAR[st.v]) st.v = 'full';
+const save = () => { try { localStorage.setItem('sauna1', JSON.stringify(st)); } catch (e) {} };
+const nf = (x, k = 0) => x.toLocaleString('ru-RU', { minimumFractionDigits: k, maximumFractionDigits: k }), cm = x => nf(x / 10), eur = x => nf(x) + ' €';
+const pl = (n, a, b, c) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? a : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? b : c), pal = n => pl(n, 'паллета', 'паллеты', 'паллет');
+const VT = { ok: 'двое помещаются', mid: 'двое впритык', bad: 'не подходит' };
+let sc = null, m = null;
+try { sc = makeScene($('stage')); $('msg').remove(); } catch (e) { $('msg').textContent = 'Браузер не показал 3D. Расчёт и список ниже работают.'; }
+const isCut = () => st.view === 'cut' || (st.view === 'auto' && st.ph >= 8);
+const todo = m => { const v = m.s.v, pw = v === 'full' || v === 'slim', u = m.s.clad === 'pallet'; return [
+ ['Снять дёрн, насыпать и утрамбовать песок, выставить плитки по уровню.', 'Ход между сараем и сауной оставить 5–10 см, чтобы стены сохли.', 'Траншею под кабель проще выкопать сейчас.'],
+ [`Уложить ${pal(m.nFloor)} на плитки, отпилить лишнее, стянуть шурупами.`, 'Под отпиленный край вставить брусок.', 'Снизу прибить мелкую сетку от мышей.'],
+ pw ? [v === 'full' ? 'Поставить паллеты стоя и лёжа, стянуть шурупами 8 × 160 через шашки.' : 'Снять с паллет нижние доски и шашки: останется щит около 44 мм. К щиту прикрутить стойки 44 × 44.', 'Заднюю стену собрать лёжа и сразу обшить: потом у сарая к ней не подойти.', `Оставить проём двери ${cm(m.dw)} × ${cm(m.dh)} см, усилить его брусками.`] : ['Собрать четыре рамы из бруска 44 × 69, стойки через 40 см.', 'Заднюю раму обшить лёжа: потом у сарая к ней не подойти.', `Оставить проём двери ${cm(m.dw)} × ${cm(m.dh)} см, углы стянуть уголками.`],
+ ['Стропила с уклоном 3° от сарая вперёд, сверху фанера.', 'Наклеить EPDM одним куском, края закрыть алюминиевой кромкой.', `Свес спереди 6 см выходит за габарит ${cm(m.outW)} см. Воду со стыка с сараем отвести планкой.`],
+ ['Обернуть стены дышащей мембраной снизу вверх, нахлёст 10 см.', 'У проёма завернуть внутрь.'],
+ [u ? `Разобрать ещё ${pal(m.nClad)} на доски.` : 'Обжечь доски до монтажа, подальше от сауны и сарая.', 'Счистить нагар щёткой, промаслить, дать высохнуть.', 'Прибить снизу вверх внахлёст 25 мм.'],
+ m.s.door === 'glass' ? ['Поставить коробку по уровню, запенивать нельзя: щели заполнить ватой.', 'Повесить стекло, проверить, что открывается наружу от толчка.'] : ['Собрать раму, набить ватой, обшить вагонкой с двух сторон.', 'Повесить наружу на две петли, поставить магнит вместо замка.', 'Теперь это закрытый сарайчик: можно сделать паузу.'],
+ ['Электрик заводит кабель в коробку на стене, концы пока без напряжения.', 'Просверлить два отверстия Ø 100: у печи внизу и сбоку у полка.'],
+ ['Набить вату плотно, но не сминая. Респиратор, перчатки, очки.', v === 'full' ? 'В целую паллету вата задвигается с торца между досками.' : 'Вата держится между стойками.', 'Сразу после ваты ставьте фольгу: открытую вату не оставляйте на сырую ночь.'],
+ ['Фольгу блеском внутрь, начать с потолка, нахлёст 10 см.', 'Проклеить все стыки и вокруг кабеля и отверстий.'],
+ ['Рейки горизонтально по фольге, вагонка вертикально.', 'Доски пола с зазором 4 мм, чтобы уходила вода.', 'Крепить скрытно: шляпки на солнце парной обжигают.'],
+ [`Полок глубиной ${cm(m.bd)} см на высоте 80 см, планки крутить снизу.`, 'Спинка из двух планок, ступенька задвигается под полок.'],
+ [`Электрик подключает Harvia ${m.stove}: 230 В, автомат ${m.kw < 3 ? 10 : 16} А.`, 'Поставить деревянное ограждение по отступам из инструкции, до потолка от печи минимум 90 см.', 'Первый прогрев без людей, с открытыми отверстиями.']][st.ph - 1]; };
+const render = (anim, reset) => {
+  m = build(st);
+  document.querySelector('#vars .in').innerHTML = Object.keys(VAR).map(k => { const q = k === st.v ? m : build({ ...st, v: k, w: k === 'mini' ? 1100 : st.v === 'mini' ? 1400 : st.w }); return `<button type="button" data-v="${k}" aria-pressed="${k === st.v}"><b>${VAR[k].name}</b><span>${pal(q.nPal + q.nClad)}, внутри ${cm(q.Li)} × ${cm(q.Wi)} см</span><span>${eur(q.total)}, ${VT[q.verdict]}</span></button>`; }).join('');
+  $('views').innerHTML = [['auto', 'Авто'], ['out', 'Снаружи'], ['cut', 'Разрез']].map(q => `<button type="button" data-view="${q[0]}" aria-pressed="${st.view === q[0]}">${q[1]}</button>`).join('') + '<button type="button" data-turn="1">Повернуть</button>';
+  $('bar').innerHTML = PH.map((p, i) => `<button type="button" data-ph="${i + 1}" class="${i + 1 < st.ph ? 'done' : ''}" ${i + 1 === st.ph ? 'aria-current="true"' : ''} aria-label="Фаза ${i + 1}: ${p}" title="${p}">${i + 1}</button>`).join('');
+  $('back').disabled = st.ph === 1; $('go').textContent = st.ph === 13 ? 'Начать сначала' : 'Дальше: ' + PH[st.ph].toLowerCase();
+  const cnt = m.parts.filter(p => p.ph <= st.ph).length, neu = m.parts.filter(p => p.ph === st.ph).length, buy = m.items.filter(i => i.ph === st.ph);
+  $('ph').innerHTML = `<div><h3>Фаза ${st.ph} из 13. ${PH[st.ph - 1]}</h3><ol>${todo(m).map(t => `<li>${t}</li>`).join('')}</ol></div><div><h3>В модели ${pl(cnt, 'деталь', 'детали', 'деталей')}, новых ${neu}</h3>${buy.length ? `<ul>${buy.map(i => `<li>${i.name}: ${nf(i.qty, i.qty % 1 ? 1 : 0)} ${i.unit}</li>`).join('')}</ul>` : '<p>Покупать ничего не нужно.</p>'}</div>`;
+  $('ttl').textContent = { ok: 'Двое помещаются свободно', mid: 'Двое помещаются, но впритык', bad: 'Этот вариант не подходит для двоих' }[m.verdict];
+  $('fig').innerHTML = [[`${cm(m.outW)} × ${cm(m.outD)} × ${cm(m.outH)}`, 'снаружи, см: глубина, длина, высота'], [`${cm(m.Wi)} × ${cm(m.Li)} × ${cm(m.Ha || (m.Hb + m.Hf) / 2)}`, 'внутри, см'], [String(m.nPal + m.nClad), m.nClad ? `паллет: пол ${m.nFloor}, стены ${m.nPal - m.nFloor}, на доски ${m.nClad}` : `паллет: пол ${m.nFloor}, стены ${m.nPal - m.nFloor}`], [nf(m.vol, 1) + ' м³', 'объём парной'], [nf(m.kw, 1) + ' кВт', `печь Harvia ${m.stove}, ${nf(m.amp, 1)} А`]].map(q => `<div><b>${q[0]}</b><span>${q[1]}</span></div>`).join('');
+  $('warn').innerHTML = m.warn.map(w => `<li class="${w[0]}">${w[1]}</li>`).join('') || '<li class="ok">Полок от 110 см, проход у печи от 20 см, высота внутри от 170 см: всё сходится.</li>';
+  $('sum').textContent = eur(m.total); $('pal').innerHTML = `Бесплатно взять <b>${pal(m.nPal + m.nClad)}</b> ${st.L} × ${st.P} × ${st.H} мм и ещё 2 в запас.`;
+  let cat = ''; const cats = [...new Set(m.items.map(i => i.cat))];
+  $('buy').tBodies[0].innerHTML = cats.map(c => `<tr class="cat"><td colspan="5">${c}</td></tr>` + m.items.filter(i => i.cat === c).map(i => { const k = i.name, q = nf(i.qty, i.qty % 1 ? 1 : 0) + ' ' + i.unit; return `<tr class="${i.ph === st.ph ? 'now' : ''} ${st.got[k] ? 'got' : ''}"><td><label><input type="checkbox" data-k="${k}" ${st.got[k] ? 'checked' : ''} aria-label="Куплено: ${k}"></label></td><td><a href="${i.url}" target="_blank" rel="noopener noreferrer">${i.name}</a><small>${i.shop}, фаза ${i.ph}. ${i.note}</small></td><td class="num q">${q}</td><td class="num p">${nf(i.price, 2)} €</td><td class="num s">${nf(i.sum, 2)} €</td></tr>`; }).join('')).join('');
+  $('pw').textContent = `Для ${nf(m.eff, 1)} м³ нужна печь ${nf(m.kw, 1)} кВт. На 230 В это ${nf(m.amp, 1)} А: одна отдельная группа ${m.kw < 3 ? 10 : 16} А, кабель 2,5 мм².` + (m.kw < 3 ? ' Он выдержит и 16 А, если печь потом заменить на 3,5 кВт.' : '');
+  $('drop').textContent = `Потеря напряжения ${nf(m.drop, 1)} % при 2,5 мм². ` + (m.drop > 3 ? 'Многовато, берите 4 мм².' : 'Это нормально, 2,5 мм² хватает.');
+  $('ach').textContent = nf(m.vol * 6); $('dr').textContent = `Крыша с уклоном оставляет спереди проём до ${cm(m.hf - 69)} см. ` + (m.hf - 69 >= 1910 ? 'Стандартная стеклянная дверь 189 см сюда входит, самодельная всё равно дешевле.' : 'Стандартной стеклянной двери 189 см с коробкой нужно около 191 см, поэтому она не войдёт.');
+  if (sc) sc.show(m, st.ph, isCut(), anim, reset);
+  save();
+};
+const fill = () => { for (const f of F) $(f).value = st[f]; preset(); };
+const preset = () => { const k = [st.L, st.P, st.H].join(); $('preset').value = [...$('preset').options].some(o => o.value === k) ? k : ''; };
+const go = p => { st.ph = p; render(true); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const q = b.dataset;
+  if (q.v) { st.v = q.v; const V = VAR[q.v]; if (q.v === 'mini') st.w = 1100; else if (st.w === 1100) st.w = V.w; fill(); render(true); document.querySelector(`[data-v=${q.v}]`).focus({ preventScroll: true }); }
+  if (q.ph) { go(+q.ph); document.querySelector(`[data-ph="${q.ph}"]`).focus({ preventScroll: true }); }
+  if (q.view) { st.view = q.view; render(false, true); document.querySelector(`[data-view=${q.view}]`).focus({ preventScroll: true }); }
+  if (q.turn && sc) sc.spin(Math.PI / 4);
+  if (b.id === 'go') go(st.ph === 13 ? 1 : st.ph + 1); if (b.id === 'back') go(Math.max(1, st.ph - 1));
+  if (b.id === 'copy') { const t = `Мини-сауна, ${VAR[st.v].name}. Паллет: ${m.nPal + m.nClad}\n` + m.items.map(i => `${i.name}: ${nf(i.qty, i.qty % 1 ? 1 : 0)} ${i.unit}, ${nf(i.sum, 2)} €, ${i.url}`).join('\n') + `\nИтого ${eur(m.total)}`; navigator.clipboard.writeText(t).then(() => { b.textContent = 'Скопировано'; }, () => { b.textContent = 'Не удалось скопировать'; }); setTimeout(() => { b.textContent = 'Скопировать список'; }, 2000); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.k) { st.got[t.dataset.k] = t.checked; t.closest('tr').classList.toggle('got', t.checked); return save(); }
+  if (t.id === 'preset') { if (t.value) [st.L, st.P, st.H] = t.value.split(',').map(Number); fill(); return render(false); }
+  if (NUM.has(t.id)) { const v = +t.value; if (!v) { t.value = st[t.id]; return; } st[t.id] = Math.min(+t.max, Math.max(+t.min, Math.round(v))); fill(); render(false); }
+  else if (F.includes(t.id)) { st[t.id] = t.value; render(false); }
+});
+document.addEventListener('input', e => { const t = e.target; if (NUM.has(t.id) && t.value && +t.value >= +t.min && +t.value <= +t.max) { st[t.id] = Math.round(+t.value); preset(); render(false); } });
+$('side').addEventListener('submit', e => e.preventDefault());
+fill(); render(false, true);
+}
+</script></body></html>
