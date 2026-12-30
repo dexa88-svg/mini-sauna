@@ -16,7 +16,7 @@ button:hover{border-color:currentColor}button[aria-pressed=true],button[aria-cur
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 header{background:var(--deep);color:#fff;padding:18px max(4vw,16px) 0}header .in{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between}
 nav{display:flex;gap:18px;overflow-x:auto}nav a{color:#fff;flex:none;padding:10px 0}
-#vars{background:var(--deep);padding:16px max(4vw,16px)}#vars .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#vars{background:var(--deep);padding:16px max(4vw,16px)}#vars .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 #vars button{background:transparent;color:#fff;border-color:#ffffff66;text-align:left;padding:10px 12px;line-height:1.35}#vars button b,#vars button span{display:block}#vars button span{font-size:14px}
 #vars button[aria-pressed=true]{background:#fff;color:#12213d;border-color:#fff}
 #app{display:grid;grid-template-columns:minmax(0,1fr) 340px;background:var(--blue)}
@@ -40,10 +40,10 @@ td input{width:22px;height:22px;margin:0;accent-color:#2f66b5}td label{display:g
 .say{font-size:19px;line-height:1.45;font-weight:500}.soft{background:var(--soft)}
 svg{width:100%;height:auto;display:block;max-width:560px}svg text{font:600 15px "Golos Text",Arial,sans-serif}
 @media(max-width:980px){#app{grid-template-columns:minmax(0,1fr)}#side{order:3}#side{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}#vars .in{grid-template-columns:repeat(2,minmax(0,1fr))}#fig{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:640px){#stage{height:56vh;min-height:360px}#side,.two,#ph{grid-template-columns:minmax(0,1fr)}#ctl{flex-wrap:wrap}#bar{order:3;flex-basis:100%;grid-template-columns:repeat(7,minmax(0,1fr))}#go{flex:1}#fig{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){#stage{height:56vh;min-height:360px}#side,.two,#ph{grid-template-columns:minmax(0,1fr)}#cmp small{display:none}#cmp table{font-size:13px}#cmp td,#cmp th{padding:8px 3px}#cmp td b{font-weight:600}#ctl{flex-wrap:wrap}#bar{order:3;flex-basis:100%;grid-template-columns:repeat(7,minmax(0,1fr))}#go{flex:1}#fig{grid-template-columns:repeat(2,minmax(0,1fr))}
 #buy thead{display:none}#buy tr:not(.cat){display:grid;grid-template-columns:36px minmax(0,1fr) auto;padding:8px 0;border-bottom:1px solid var(--rule)}#buy tr:not(.cat) td{border:0;padding:2px 4px}#buy td.q{text-align:left;grid-column:2;grid-row:2;color:var(--mut)}#buy td.p{display:none}#buy td.s{grid-column:3;grid-row:1}}
 </style></head><body>
-<header><div class="in"><h1>Мини-сауна из паллет</h1><nav aria-label="Разделы"><a href="#build">Сборка</a><a href="#shop">Покупки</a><a href="#power">Электрика</a><a href="#air">Вентиляция</a><a href="#door">Дверь</a><a href="#warm">Утепление</a><a href="#refs">Примеры</a></nav></div></header>
+<header><div class="in"><h1>Мини-сауна из паллет</h1><nav aria-label="Разделы"><a href="#build">Сборка</a><a href="#cmp">Сравнение</a><a href="#wet">Стык с сараем</a><a href="#shop">Покупки</a><a href="#power">Электрика</a><a href="#air">Вентиляция</a><a href="#door">Дверь</a><a href="#warm">Утепление</a><a href="#refs">Примеры</a></nav></div></header>
 <div id="vars"><div class="in"></div></div>
 <main>
 <section id="app" aria-label="3D-модель и размеры">
@@ -57,6 +57,7 @@ svg{width:100%;height:auto;display:block;max-width:560px}svg text{font:600 15px 
    <label for="w">Глубина<input id="w" type="number" inputmode="numeric" min="900" max="2500" step="10"></label><label for="d">Вдоль сарая<input id="d" type="number" inputmode="numeric" min="1200" max="3000" step="10"></label><label for="h">Высота<input id="h" type="number" inputmode="numeric" min="2000" max="3000" step="10"></label>
   </fieldset>
   <fieldset><legend>Решения</legend>
+   <label class="wide" for="tim">Толщина стены из строганого бруса<select id="tim"><option value="69">6,9 см, советую</option><option value="44">4,4 см, дешевле, но холоднее</option><option value="94">9,4 см, теплее и дороже</option></select></label>
    <label class="wide" for="fit">Как подбирать размер<select id="fit"><option value="cut">На весь предел, паллеты пилим</option><option value="whole">Под целые паллеты в плане</option></select></label>
    <label class="wide" for="clad">Наружная обшивка<select id="clad"><option value="buy">Купленная доска, обжечь</option><option value="pallet">Доски с лишних паллет, обжечь</option></select></label>
    <label class="wide" for="door">Дверь<select id="door"><option value="diy">Самодельная утеплённая</option><option value="glass">Стеклянная 69 × 189 см</option></select></label>
@@ -65,6 +66,25 @@ svg{width:100%;height:auto;display:block;max-width:560px}svg text{font:600 15px 
 <div id="build"><div id="steps"><div class="in"><div id="ctl"><button id="back" type="button">Назад</button><div id="bar"></div><button id="go" type="button">Следующая фаза</button></div><div id="ph" aria-live="polite"></div></div></div></div>
 </section>
 <section class="band"><div class="in"><h2 id="ttl"></h2><div id="fig"></div><ul id="warn"></ul></div></section>
+<section class="band" id="cmp"><div class="in"><h2>Сложность и стоимость вариантов</h2><table><thead><tr><th>Вариант</th><th>Сложность</th><th>Стоимость</th><th>Двое</th></tr></thead><tbody id="rate"></tbody></table><p style="margin-top:12px">Сложность: моя оценка. Стоимость: материалы с печью по текущим размерам, один кружок на каждые 200 €.</p>
+<h3 style="margin-top:28px">Строганый брус без утепления: что советую</h3><div class="two"><div><p><b>Толщина 6,9 см</b> (брус 44 × 69, положенный так, что стена 6,9 см). Сечение около 50 × 50 даёт стену тоньше 5 см: она заметно холоднее, ряды легче ведёт. 9,4 см теплее, но дороже и съедает место.</p><p>Без утепления можно только стены. Потолок утепляйте обязательно, туда уходит больше всего тепла.</p></div>
+<div><p><b>Крепить</b> шурупами ряд к ряду и стянуть шпильками насквозь. <b>Клей внутри не нужен:</b> при нагреве он может пахнуть, а дереву надо двигаться.</p><p>Печи нужен запас: для брусовых стен Harvia умножает объём на 1,5, и прогрев дольше. Поэтому этот вариант по умолчанию меньше, 120 × 135 см. Простой брус без паза и гребня даст щели, это главный риск.</p></div></div></div></section>
+<section class="band soft" id="wet"><div class="in"><h2>Стык с сараем: кирпич должен сохнуть</h2><p class="say">Сауна не касается кирпича. Между ними 7–10 см воздуха, открытого с боков, а воду сверху и снизу уводим от стены.</p>
+<svg viewBox="0 0 560 380" role="img" aria-label="Разрез стыка: фартук сверху, воздушный зазор, отсечка EPDM и гравий внизу" style="margin:0 0 16px">
+<rect width="560" height="380" fill="#dbe9f8"/><rect x="20" y="20" width="110" height="320" fill="#a8624a"/><path d="M20 60h110M20 100h110M20 140h110M20 180h110M20 220h110M20 260h110M20 300h110" stroke="#d9c5b8" stroke-width="3"/>
+<rect x="20" y="340" width="520" height="40" fill="#8a7a5c"/><rect x="130" y="326" width="96" height="30" fill="#77736b"/>
+<rect x="178" y="308" width="250" height="14" fill="#9ba1a6"/><rect x="178" y="302" width="250" height="6" fill="#12213d"/><rect x="178" y="270" width="290" height="32" fill="#d2a566"/>
+<rect x="178" y="104" width="44" height="166" fill="#2b2320"/><path d="M170 108L500 130V112L170 90Z" fill="#26282b"/><path d="M128 64V84L260 96" fill="none" stroke="#c9371d" stroke-width="7"/><path d="M178 240V312" stroke="#c9371d" stroke-width="5"/>
+<g fill="#12213d"><text x="140" y="56">фартук в шве кирпича</text><text x="138" y="190" transform="rotate(-90 156 190)">зазор 7–10 см</text><text x="240" y="190">задняя стена сауны</text><text x="240" y="256">фартук EPDM внизу</text><text x="240" y="296">паллета на отсечке и плитке</text><text x="140" y="374" fill="#fff">гравий, уклон от сарая</text></g></svg>
+<ol style="padding-left:22px;max-width:75ch">
+<li><b>Кирпич.</b> Осмотреть, выкрошившиеся швы замазать раствором, стене дать высохнуть. В сухую погоду от +5 °C пропитать паропроницаемой пропиткой на ширину сауны плюс 30 см с каждой стороны. Битум и краску на кирпич не наносить: влага останется внутри.</li>
+<li><b>Земля у стены.</b> Убрать дёрн и землю на полосе 20–30 см, насыпать гравий слоем 10 см. Уклон от сарая, примерно 1–2 см на метр. Плитка не прижата к кирпичу.</li>
+<li><b>Отсечка под полом.</b> На каждую плитку положить кусок EPDM, паллеты пола ставить на него. Низ паллет не должен касаться гравия.</li>
+<li><b>Угол пола и задней стены.</b> До подъёма задней стены закрепить на ней снизу полосу EPDM: сверху под обшивку, снизу свободно свисает на 3–5 см ниже пола. Капли уходят в гравий, а не в стык.</li>
+<li><b>Верхний фартук.</b> Прорезать горизонтальный шов кирпича на глубину около 2 см, выше крыши на 10–15 см. Завести край заменителя свинца в шов, заклинить, закрыть MS-полимерным герметиком. Второй край положить на крышу с нахлёстом не меньше 10 см и прокатать. Края фартука вывести за сауну на 5 см.</li>
+<li><b>Бока зазора</b> не заделывать наглухо, только поставить мелкую сетку от мышей.</li>
+<li><b>Проверка.</b> Пролить стык из лейки, после первого дождя посмотреть изнутри сарая. Весной и осенью вычищать листья и смотреть герметик.</li></ol>
+<p>Если кирпич уже сырой изнутри сарая или это стена соседа, сначала разберитесь с причиной или согласуйте работы. Герметик для шва в список цен не включён.</p></div></section>
 <section class="band soft" id="shop"><div class="in"><div class="top"><div><h2>Список покупок</h2><div class="sum" id="sum"></div></div><div><button id="copy" type="button">Скопировать список</button></div></div>
 <p id="pal"></p><p>Без доставки, газа, электрика и проводки в доме. Количество считается по 3D-модели, для досок с учётом раскроя; заложите ещё 5–10 % на брак.</p>
 <table id="buy"><thead><tr><th><span aria-hidden="true">✓</span></th><th>Что</th><th class="num">Сколько</th><th class="num">Цена</th><th class="num">Сумма</th></tr></thead><tbody></tbody></table>
@@ -111,10 +131,13 @@ svg{width:100%;height:auto;display:block;max-width:560px}svg text{font:600 15px 
 <script src="model.js"></script><script src="scene.js"></script>
 <script>
 {
-const $ = i => document.getElementById(i), F = ['L', 'P', 'H', 'w', 'd', 'h', 'fit', 'clad', 'door', 'cable', 'el'], NUM = new Set(['L', 'P', 'H', 'w', 'd', 'h', 'cable']);
-const def = { v: 'full', L: 1200, P: 800, H: 144, w: 1400, d: 1500, h: 2300, fit: 'cut', clad: 'buy', door: 'diy', cable: 20, el: 'cable', ph: 3, view: 'auto', got: {} };
+const $ = i => document.getElementById(i), F = ['L', 'P', 'H', 'w', 'd', 'h', 'fit', 'clad', 'door', 'cable', 'el', 'tim'], NUM = new Set(['L', 'P', 'H', 'w', 'd', 'h', 'cable']);
+const def = { v: 'full', L: 1200, P: 800, H: 144, w: 1400, d: 1500, h: 2300, fit: 'cut', clad: 'buy', door: 'diy', cable: 20, el: 'cable', tim: 69, ph: 3, view: 'auto', got: {} };
 let st = { ...def }; try { st = { ...def, ...JSON.parse(localStorage.getItem('sauna1') || '{}') }; } catch (e) {}
 if (!VAR[st.v]) st.v = 'full';
+const RATE = { full: [3, 'тяжёлые паллеты, пилить и подгонять'], slim: [4, 'разбирать каждую паллету и добавлять стойки'], stud: [2, 'ровный каркас, всё по уровню'], mini: [2, 'как каркас, но двоим тесно'], solid: [3, 'много одинаковых брусков, нужны ровность и точность'] };
+const dots = k => '●'.repeat(k) + '○'.repeat(5 - k), money = t => Math.max(1, Math.min(5, Math.round((t - 1500) / 200)));
+const size = k => { if (k === st.v) return {}; const own = st.w === VAR[st.v].w && st.d === VAR[st.v].d; return own ? { w: VAR[k].w, d: VAR[k].d } : k === 'mini' ? { w: 1100 } : {}; };
 const save = () => { try { localStorage.setItem('sauna1', JSON.stringify(st)); } catch (e) {} };
 const nf = (x, k = 0) => x.toLocaleString('ru-RU', { minimumFractionDigits: k, maximumFractionDigits: k }), cm = x => nf(x / 10), eur = x => nf(x) + ' €';
 const pl = (n, a, b, c) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? a : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? b : c), pal = n => pl(n, 'паллета', 'паллеты', 'паллет');
@@ -122,11 +145,16 @@ const VT = { ok: 'двое помещаются', mid: 'двое впритык'
 let sc = null, m = null;
 try { sc = makeScene($('stage')); $('msg').remove(); } catch (e) { $('msg').textContent = 'Браузер не показал 3D. Расчёт и список ниже работают.'; }
 const isCut = () => st.view === 'cut' || (st.view === 'auto' && st.ph >= 8);
-const todo = m => { const v = m.s.v, pw = v === 'full' || v === 'slim', u = m.s.clad === 'pallet'; return [
- ['Снять дёрн, насыпать и утрамбовать песок, выставить плитки по уровню.', 'Ход между сараем и сауной оставить 5–10 см, чтобы стены сохли.', 'Траншею под кабель проще выкопать сейчас.'],
+const todo = m => { const own = st.v === 'solid' && {
+ 3: ['Пилить брус и класть ряды с перевязкой углов: в одном ряду длиннее передняя и задняя стена, в следующем боковые.', 'Каждый ряд прикручивать к нижнему шурупами 5 × 80, между рядами снаружи уплотнительная лента.', 'Продеть 8 шпилек M10 сверху донизу и стянуть гайками с широкими шайбами.'],
+ 5: ['Закрыть наружные углы брусками 44 × 44.', 'Проверить на просвет: щели не должны светиться.'],
+ 6: ['Обжечь брус снаружи до монтажа рядов или аккуратно на готовой стене, пока внутри нет ваты и фольги.', 'Щётка, масло. Внутри брус оставить голым.'],
+ 9: ['Стены не утепляются. Набить вату только в крышу.'], 10: ['Фольгу только на потолок, стыки проклеить.'],
+ 11: ['Вагонка на потолок по рейке.', 'Доски пола с зазором 4 мм. Дерево стен усаживается: через месяц и потом раз в год подтянуть шпильки.'] }[st.ph]; if (own) return own; const v = m.s.v, pw = v === 'full' || v === 'slim', u = m.s.clad === 'pallet'; return [
+ ['Снять дёрн, насыпать и утрамбовать песок, выставить плитки по уровню.', 'Сначала обработать кирпич и сделать отсечку воды по разделу «Стык с сараем». Зазор до сарая 7–10 см.', 'Траншею под кабель проще выкопать сейчас.'],
  [`Уложить ${pal(m.nFloor)} на плитки, отпилить лишнее, стянуть шурупами.`, 'Под отпиленный край вставить брусок.', 'Снизу прибить мелкую сетку от мышей.'],
  pw ? [v === 'full' ? 'Поставить паллеты стоя и лёжа, стянуть шурупами 8 × 160 через шашки.' : 'Снять с паллет нижние доски и шашки: останется щит около 44 мм. К щиту прикрутить стойки 44 × 44.', 'Заднюю стену собрать лёжа и сразу обшить: потом у сарая к ней не подойти.', `Оставить проём двери ${cm(m.dw)} × ${cm(m.dh)} см, усилить его брусками.`] : ['Собрать четыре рамы из бруска 44 × 69, стойки через 40 см.', 'Заднюю раму обшить лёжа: потом у сарая к ней не подойти.', `Оставить проём двери ${cm(m.dw)} × ${cm(m.dh)} см, углы стянуть уголками.`],
- ['Стропила с уклоном 3° от сарая вперёд, сверху фанера.', 'Наклеить EPDM одним куском, края закрыть алюминиевой кромкой.', `Свес спереди 6 см выходит за габарит ${cm(m.outW)} см. Воду со стыка с сараем отвести планкой.`],
+ ['Стропила с уклоном 3° от сарая вперёд, сверху фанера.', 'Наклеить EPDM одним куском, края закрыть алюминиевой кромкой.', 'Фартук из заменителя свинца: от кирпича на крышу, как в разделе «Стык с сараем».', `Свес спереди 6 см выходит за габарит ${cm(m.outW)} см. Воду со стыка с сараем отвести планкой.`],
  ['Обернуть стены дышащей мембраной снизу вверх, нахлёст 10 см.', 'У проёма завернуть внутрь.'],
  [u ? `Разобрать ещё ${pal(m.nClad)} на доски.` : 'Обжечь доски до монтажа, подальше от сауны и сарая.', 'Счистить нагар щёткой, промаслить, дать высохнуть.', 'Прибить снизу вверх внахлёст 25 мм.'],
  m.s.door === 'glass' ? ['Поставить коробку по уровню, запенивать нельзя: щели заполнить ватой.', 'Повесить стекло, проверить, что открывается наружу от толчка.'] : ['Собрать раму, набить ватой, обшить вагонкой с двух сторон.', 'Повесить наружу на две петли, поставить магнит вместо замка.', 'Теперь это закрытый сарайчик: можно сделать паузу.'],
@@ -138,13 +166,15 @@ const todo = m => { const v = m.s.v, pw = v === 'full' || v === 'slim', u = m.s.
  [`Электрик подключает Harvia ${m.stove}: 230 В, автомат ${m.kw < 3 ? 10 : 16} А.`, 'Поставить деревянное ограждение по отступам из инструкции, до потолка от печи минимум 90 см.', 'Первый прогрев без людей, с открытыми отверстиями.']][st.ph - 1]; };
 const render = (anim, reset) => {
   m = build(st);
-  document.querySelector('#vars .in').innerHTML = Object.keys(VAR).map(k => { const q = k === st.v ? m : build({ ...st, v: k, w: k === 'mini' ? 1100 : st.v === 'mini' ? 1400 : st.w }); return `<button type="button" data-v="${k}" aria-pressed="${k === st.v}"><b>${VAR[k].name}</b><span>${pal(q.nPal + q.nClad)}, внутри ${cm(q.Li)} × ${cm(q.Wi)} см</span><span>${eur(q.total)}, ${VT[q.verdict]}</span></button>`; }).join('');
+  const all = Object.keys(VAR).map(k => [k, k === st.v ? m : build({ ...st, v: k, ...size(k) })]);
+  document.querySelector('#vars .in').innerHTML = all.map(([k, q]) => `<button type="button" data-v="${k}" aria-pressed="${k === st.v}"><b>${VAR[k].name}</b><span>внутри ${cm(q.Li)} × ${cm(q.Wi)} см, ${VT[q.verdict]}</span><span>Сложность ${dots(RATE[k][0])}</span><span>Цена ${dots(money(q.total))} ${eur(q.total)}</span></button>`).join('');
+  $('rate').innerHTML = all.map(([k, q]) => `<tr class="${k === st.v ? 'now' : ''}"><td><b>${VAR[k].name}</b><small>${RATE[k][1]}</small></td><td>${dots(RATE[k][0])}<small>${RATE[k][0]} из 5</small></td><td>${dots(money(q.total))}<small>${eur(q.total)}</small></td><td>${VT[q.verdict]}<small>печь ${nf(q.kw, 1)} кВт</small></td></tr>`).join('');
   $('views').innerHTML = [['auto', 'Авто'], ['out', 'Снаружи'], ['cut', 'Разрез']].map(q => `<button type="button" data-view="${q[0]}" aria-pressed="${st.view === q[0]}">${q[1]}</button>`).join('') + '<button type="button" data-turn="1">Повернуть</button>';
-  $('bar').innerHTML = PH.map((p, i) => `<button type="button" data-ph="${i + 1}" class="${i + 1 < st.ph ? 'done' : ''}" ${i + 1 === st.ph ? 'aria-current="true"' : ''} aria-label="Фаза ${i + 1}: ${p}" title="${p}">${i + 1}</button>`).join('');
-  $('back').disabled = st.ph === 1; $('go').textContent = st.ph === 13 ? 'Начать сначала' : 'Дальше: ' + PH[st.ph].toLowerCase();
+  $('bar').innerHTML = PH.map((_, i) => phase(st.v, i)).map((p, i) => `<button type="button" data-ph="${i + 1}" class="${i + 1 < st.ph ? 'done' : ''}" ${i + 1 === st.ph ? 'aria-current="true"' : ''} aria-label="Фаза ${i + 1}: ${p}" title="${p}">${i + 1}</button>`).join('');
+  $('back').disabled = st.ph === 1; $('go').textContent = st.ph === 13 ? 'Начать сначала' : 'Дальше: ' + phase(st.v, st.ph).toLowerCase();
   const cnt = m.parts.filter(p => p.ph <= st.ph).length, neu = m.parts.filter(p => p.ph === st.ph).length, buy = m.items.filter(i => i.ph === st.ph);
-  $('ph').innerHTML = `<div><h3>Фаза ${st.ph} из 13. ${PH[st.ph - 1]}</h3><ol>${todo(m).map(t => `<li>${t}</li>`).join('')}</ol></div><div><h3>В модели ${pl(cnt, 'деталь', 'детали', 'деталей')}, новых ${neu}</h3>${buy.length ? `<ul>${buy.map(i => `<li>${i.name}: ${nf(i.qty, i.qty % 1 ? 1 : 0)} ${i.unit}</li>`).join('')}</ul>` : '<p>Покупать ничего не нужно.</p>'}</div>`;
-  $('ttl').textContent = { ok: 'Двое помещаются свободно', mid: 'Двое помещаются, но впритык', bad: 'Этот вариант не подходит для двоих' }[m.verdict];
+  $('ph').innerHTML = `<div><h3>Фаза ${st.ph} из 13. ${phase(st.v, st.ph - 1)}</h3><ol>${todo(m).map(t => `<li>${t}</li>`).join('')}</ol></div><div><h3>В модели ${pl(cnt, 'деталь', 'детали', 'деталей')}, новых ${neu}</h3>${buy.length ? `<ul>${buy.map(i => `<li>${i.name}: ${nf(i.qty, i.qty % 1 ? 1 : 0)} ${i.unit}</li>`).join('')}</ul>` : '<p>Покупать ничего не нужно.</p>'}</div>`;
+  $('ttl').textContent = { ok: 'Двое помещаются свободно', mid: 'Двое помещаются, но впритык', bad: 'Здесь есть проблема, см. ниже' }[m.verdict];
   $('fig').innerHTML = [[`${cm(m.outW)} × ${cm(m.outD)} × ${cm(m.outH)}`, 'снаружи, см: глубина, длина, высота'], [`${cm(m.Wi)} × ${cm(m.Li)} × ${cm(m.Ha || (m.Hb + m.Hf) / 2)}`, 'внутри, см'], [String(m.nPal + m.nClad), m.nClad ? `паллет: пол ${m.nFloor}, стены ${m.nPal - m.nFloor}, на доски ${m.nClad}` : `паллет: пол ${m.nFloor}, стены ${m.nPal - m.nFloor}`], [nf(m.vol, 1) + ' м³', 'объём парной'], [nf(m.kw, 1) + ' кВт', `печь Harvia ${m.stove}, ${nf(m.amp, 1)} А`]].map(q => `<div><b>${q[0]}</b><span>${q[1]}</span></div>`).join('');
   $('warn').innerHTML = m.warn.map(w => `<li class="${w[0]}">${w[1]}</li>`).join('') || '<li class="ok">Полок от 110 см, проход у печи от 20 см, высота внутри от 170 см: всё сходится.</li>';
   $('sum').textContent = eur(m.total); $('pal').innerHTML = `Бесплатно взять <b>${pal(m.nPal + m.nClad)}</b> ${st.L} × ${st.P} × ${st.H} мм и ещё 2 в запас.`;
@@ -161,7 +191,7 @@ const preset = () => { const k = [st.L, st.P, st.H].join(); $('preset').value = 
 const go = p => { st.ph = p; render(true); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const q = b.dataset;
-  if (q.v) { st.v = q.v; const V = VAR[q.v]; if (q.v === 'mini') st.w = 1100; else if (st.w === 1100) st.w = V.w; fill(); render(true); document.querySelector(`[data-v=${q.v}]`).focus({ preventScroll: true }); }
+  if (q.v) { const z = size(q.v); st.v = q.v; Object.assign(st, z); fill(); render(true); document.querySelector(`[data-v=${q.v}]`).focus({ preventScroll: true }); }
   if (q.ph) { go(+q.ph); document.querySelector(`[data-ph="${q.ph}"]`).focus({ preventScroll: true }); }
   if (q.view) { st.view = q.view; render(false, true); document.querySelector(`[data-view=${q.view}]`).focus({ preventScroll: true }); }
   if (q.turn && sc) sc.spin(Math.PI / 4);

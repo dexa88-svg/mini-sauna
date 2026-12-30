@@ -1,5 +1,5 @@
 // 3D-сцена: показывает детали модели до выбранной фазы
-const COL = { stone: 0x9ba1a6, pal: 0xd2a566, stud: 0xecca92, ply: 0xc99a5b, epdm: 0x26282b, memb: 0x9fc4ea, char: 0x2b2320, char2: 0x1d1816, pine: 0xf0cf9a, pine2: 0xd9ac6e, lath: 0xdcb582, wool: 0xe6c94a, foil: 0xdfe5ea, aspen: 0xf7e6c6, steel: 0x7d868d, glass: 0x9fd6d9, cable: 0xe5482d, box: 0xd7dbde, hole: 0x080808, stove: 0xa7aeb4, stove2: 0x33383c, rock: 0x55585b, led: 0xffd9a0 };
+const COL = { stone: 0x9ba1a6, pal: 0xd2a566, stud: 0xecca92, ply: 0xc99a5b, epdm: 0x26282b, memb: 0x9fc4ea, char: 0x2b2320, char2: 0x1d1816, pine: 0xf0cf9a, pine2: 0xd9ac6e, lath: 0xdcb582, wool: 0xe6c94a, foil: 0xdfe5ea, aspen: 0xf7e6c6, steel: 0x7d868d, glass: 0x9fd6d9, cable: 0xe5482d, box: 0xd7dbde, hole: 0x080808, stove: 0xa7aeb4, stove2: 0x33383c, rock: 0x55585b, led: 0xffd9a0, lead: 0x8f969c, gravel: 0x77736b };
 const WOOD = new Set(['pal', 'stud', 'ply', 'char', 'char2', 'pine', 'pine2', 'lath', 'aspen']);
 function makeScene(box) {
   const T3 = THREE, ren = new T3.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false });

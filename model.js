@@ -5,9 +5,11 @@ const VAR = {
   full: { name: 'Целые паллеты', w: 1400, d: 1500, h: 2300 },
   slim: { name: 'Тонкие паллеты', w: 1400, d: 1500, h: 2300 },
   stud: { name: 'Каркас из бруска, советую', w: 1400, d: 1500, h: 2300 },
-  mini: { name: 'Компакт 110', w: 1100, d: 1500, h: 2300 }
+  mini: { name: 'Компакт 110', w: 1100, d: 1500, h: 2300 },
+  solid: { name: 'Строганый брус', w: 1200, d: 1350, h: 2300 }
 };
-const wallT = s => s.v === 'full' ? s.H : s.v === 'slim' ? 88 : 69;
+const phase = (v, i) => (v === 'solid' && { 3: 'Стены из бруса и шпильки', 5: 'Уголки снаружи', 6: 'Обжиг и масло снаружи', 9: 'Утеплитель крыши', 10: 'Фольга на потолке', 11: 'Потолок и доски пола' }[i + 1]) || PH[i];
+const wallT = s => s.v === 'solid' ? +s.tim : s.v === 'full' ? s.H : s.v === 'slim' ? 88 : 69;
 
 // сколько паллет уходит на набор кусков {a: вдоль длины, b: вдоль ширины}; обрезки идут в дело
 function packPallets(ps, L, P) {
@@ -60,15 +62,16 @@ function boards(cuts, S) {
 }
 
 function build(s) {
-  const L = Math.max(s.L, s.P), P = Math.min(s.L, s.P), H = s.H, T = wallT(s), pw = s.v === 'full' || s.v === 'slim';
-  const mD = s.d - 2 * C.clad, mW = s.w - 2 * C.clad;
+  const L = Math.max(s.L, s.P), P = Math.min(s.L, s.P), H = s.H, T = wallT(s), pw = s.v === 'full' || s.v === 'slim', solid = s.v === 'solid';
+  const lin = solid ? 0 : C.line, ce = solid ? 0 : C.clad, gt = solid ? -12 : -48;
+  const mD = s.d - 2 * ce, mW = s.w - 2 * ce;
   let D = mD, W = mW;
   if (s.fit === 'whole') { D = combo(mD, L, P); W = pw ? combo(mW - 2 * T, L, P) + 2 * T : combo(mW, L, P); }
   const tan = Math.tan(C.slope * Math.PI / 180), yp = C.base + H, yf = yp + C.floor;
   const hb = s.h - C.roof - yp, hf = hb - W * tan, top = z => yp + hb - z * tan;
-  const Li = D - 2 * (T + C.line), Wi = W - 2 * (T + C.line);
-  const Hb = hb - C.line - C.floor - (T + C.line) * tan, Hf = hf - C.line - C.floor + (T + C.line) * tan, Ha = (Hb + Hf) / 2;
-  const parts = [], cuts = { s94: [], s69: [], s44: [], clad: [], lath: [], line: [], floor: [], slat: [] }, pcs = [];
+  const Li = D - 2 * (T + lin), Wi = W - 2 * (T + lin);
+  const Hb = hb - C.line - C.floor - (T + lin) * tan, Hf = hf - C.line - C.floor + (T + lin) * tan, Ha = (Hb + Hf) / 2;
+  const parts = [], cuts = { s94: [], s69: [], s44: [], tim: [], clad: [], lath: [], line: [], floor: [], slat: [] }, pcs = [];
   const add = (ph, side, mat, x, y, z, w, h, d, o) => { if (w > 1 - 1e-6 && h > .5 && d > .5) parts.push({ ph, side, mat, x: x + w / 2, y: y + h / 2, z: z + d / 2, w, h, d, ...o }); };
   // брусок стены: u вдоль стены, t вглубь от наружной плоскости каркаса
   const wb = (side, u0, u1, y0, y1, t0, t1, mat, ph, o) => {
@@ -91,16 +94,35 @@ function build(s) {
   // 1. основание
   const n1 = Math.ceil(D / 750) + 1, n2 = Math.ceil(W / 750) + 1;
   for (let i = 0; i < n1; i++) for (let j = 0; j < n2; j++) add(1, '', 'stone', i * (D - 300) / (n1 - 1), 0, j * (W - 300) / (n2 - 1), 300, C.base, 300);
+  for (let i = 0; i < n1; i++) for (let j = 0; j < n2; j++) add(1, '', 'epdm', i * (D - 300) / (n1 - 1), C.base - 3, j * (W - 300) / (n2 - 1), 300, 3, 300);
+  add(1, '', 'gravel', -150, -10, -ce - 75 - 40, D + 300, 22, ce + 105);
   // 2. пол
   const fl = tile(D, W, L, P);
   fl.forEach(p => { pcs.push(p); pallet(p.a, p.b, false, (a0, a1, b0, b1, t0, t1) => p.up ? add(2, 'floor', 'pal', p.x + b0, yp - t1, p.y + a0, b1 - b0, t1 - t0, a1 - a0) : add(2, 'floor', 'pal', p.x + a0, yp - t1, p.y + b0, a1 - a0, t1 - t0, b1 - b0)); });
   // проём двери: у правого края передней стены
   const glass = s.door === 'glass', dw = glass ? 710 : 620, want = glass ? 1910 : 1820;
-  const d1 = D - T - C.line - 10, d0 = d1 - dw, dh = Math.min(want, hf - 69), doorOk = want <= hf - 69;
+  const d1 = D - T - lin - 10, d0 = d1 - dw, dh = Math.min(want, hf - 69), doorOk = want <= hf - 69;
   const seg = [[0, d0], [d1, D]];
   // 3. стены
   const post = (side, u, t0, t1, w, h) => { wb(side, u, u + w, yp, yp + h, t0, t1, 'stud', 3); cuts[t1 - t0 > 50 || w > 50 ? 's69' : 's44'].push(h); };
-  if (pw) {
+  let nLog = 0, nRod = 0;
+  if (solid) {
+    const log = (side, u0, u1, y, h) => { if (u1 - u0 < 60) return; wb(side, u0, u1, y, y + h - 1.5, 0, T, 'stud', 3); cuts.tim.push(u1 - u0); nLog++; };
+    for (let i = 0, y = yp; y < yp + hb - 8; i++, y += 44) {
+      const h = Math.min(44, yp + hb - y), e = i % 2 ? T : 0;
+      if (y < yp + hb - 20) log('back', e, D - e, y, h);
+      const zmax = Math.min(W, (yp + hb - y - h) / tan);
+      for (const side of ['left', 'right']) log(side, T - e, Math.min(zmax, W - T + e), y, h);
+      if (y >= yp + hf - 8) continue;
+      const fh = Math.min(h, yp + hf - y);
+      if (y < yp + dh + 69) { log('front', e, d0 - 44, y, fh); log('front', d1 + 44, D - e, y, fh); } else log('front', e, D - e, y, fh);
+    }
+    nRod = 8;
+    for (const [x, z] of [[T / 2, T / 2], [D - T / 2, T / 2], [T / 2, W - T / 2], [D - T / 2, W - T / 2], [D / 2, T / 2], [T / 2, W / 2], [D - T / 2, W / 2], [d0 - 90, W - T / 2]]) {
+      const yt = top(z);
+      add(3, z > W - T ? 'front' : '', 'steel', x - 6, yp, z - 6, 12, yt - yp + 14, 12); add(3, z > W - T ? 'front' : '', 'steel', x - 20, yt, z - 20, 40, 8, 40);
+    }
+  } else if (pw) {
     const wall = (side, u0, u1) => tile(u1 - u0, hf, L, P).forEach(p => {
       pcs.push(p);
       pallet(p.a, p.b, s.v === 'slim', (a0, a1, b0, b1, t0, t1) => p.up ? wb(side, u0 + p.x + b0, u0 + p.x + b1, yp + p.y + a0, yp + p.y + a1, t0, t1, 'pal', 3) : wb(side, u0 + p.x + a0, u0 + p.x + a1, yp + p.y + b0, yp + p.y + b1, t0, t1, 'pal', 3));
@@ -127,8 +149,8 @@ function build(s) {
       }
     }
   }
-  const jt = pw ? T : 69;
-  for (const u of [d0 - 44, d1]) { wb('front', u, u + 44, yp, yp + hf - (pw ? 0 : 44), pw ? -.5 : 0, jt, 'stud', 3); cuts.s69.push(hf); if (s.v === 'full') cuts.s69.push(hf); }
+  const jt = pw || solid ? T : 69;
+  for (const u of [d0 - 44, d1]) { wb('front', u, u + 44, yp, yp + hf - (pw || solid ? 0 : 44), pw ? -.5 : 0, jt, 'stud', 3); cuts.s69.push(hf); if (s.v === 'full') cuts.s69.push(hf); }
   wb('front', d0, d1, yp + dh, yp + dh + 69, 0, jt, 'stud', 3); cuts.s69.push(dw, dw);
   if (pw && hf - dh > 80) { wb('front', d0, d1, yp + hf - 44, yp + hf, 0, jt, 'stud', 3); cuts.s69.push(dw); }
   // 4. крыша: координаты местные, от задней верхней кромки, наклон 3°
@@ -137,14 +159,20 @@ function build(s) {
   add(4, 'roof', 'ply', x0, C.raft, rz, xl, 18, rl, { r: 1 }); add(4, 'roof', 'epdm', x0 - 4, C.raft + 18, rz - 4, xl + 8, 3, rl + 8, { r: 1 });
   add(4, 'roof', 'steel', x0 - 6, C.raft - 12, rz + rl, xl + 12, 34, 6, { r: 1 });
   for (const x of [x0 - 6, x0 + xl]) add(4, 'roof', 'steel', x, C.raft - 12, rz, 6, 34, rl, { r: 1 });
+  add(4, 'roof', 'lead', x0 - 20, C.raft + 21, -115, xl + 40, 4, 260, { r: 1 });
+  add(4, '', 'lead', x0 - 20, yp + hb + C.raft + 15, -117, xl + 40, 160, 4);
   // 5. мембрана и 6. обшивка
   const bw = 144, ex = 119, y5 = 70;
   const skin = (side, u0, u1, y0, yt) => wb(side, u0, u1, y0, yt, -4, -1, 'memb', 5);
-  skin('back', 0, D, y5, yp + hb); skin('left', 0, W, y5, yp + hf); skin('right', 0, W, y5, yp + hf);
-  seg.forEach(q => skin('front', q[0], q[1], y5, yp + hf)); skin('front', d0, d1, yp + dh, yp + hf); skin('front', d0, d1, y5, yp);
+  if (!solid) { skin('back', 0, D, y5, yp + hb); skin('left', 0, W, y5, yp + hf); skin('right', 0, W, y5, yp + hf);
+  seg.forEach(q => skin('front', q[0], q[1], y5, yp + hf)); skin('front', d0, d1, yp + dh, yp + hf); skin('front', d0, d1, y5, yp); }
   let cladA = 0;
   const plank = (side, u0, u1, y, h) => { if (u1 - u0 < 30) return; wb(side, u0, u1, y, y + h - 3, -36, -14, 'char', 6); cuts.clad.push(u1 - u0); cladA += (u1 - u0) * h / 1e6; };
-  for (const side of ['back', 'left', 'right', 'front']) {
+  if (solid) {
+    for (const x of [-22, D - 22]) for (const [z, yt] of [[-22, yp + hb], [W - 22, yp + hf]]) { add(5, z > 0 ? 'front' : 'back', 'char2', x, yp, z, 44, yt - yp, 44); cuts.s44.push(yt - yp); }
+    const soot = (side, u0, u1, y, y1) => wb(side, u0, u1, y, y1, -3, -.5, 'char', 6);
+    soot('back', 0, D, yp, yp + hb); soot('left', 0, W, yp, yp + hf); soot('right', 0, W, yp, yp + hf); seg.forEach(q => soot('front', q[0], q[1], yp, yp + hf)); soot('front', d0, d1, yp + dh, yp + hf);
+  } else for (const side of ['back', 'left', 'right', 'front']) {
     const sl = side === 'left' || side === 'right', ym = side === 'front' ? yp + hf : yp + hb, e = C.clad;
     for (let y = y5; y < ym - 20; y += ex) {
       const h = Math.min(ex, ym - y);
@@ -170,15 +198,15 @@ function build(s) {
   }
   wb('front', d0 + 50, d0 + 80, yp + dh * .48, yp + dh * .48 + 260, -78, -48, 'pine2', 7);
   // 8. кабель и отверстия
-  const hx = (T + C.line + d0) / 2, cy = yf + 150;
-  add(8, 'left', 'cable', -1500, 4, W * .62, 1500 - C.clad - 12, 22, 22); add(8, 'left', 'cable', -C.clad - 24, 4, W * .62, 22, 420, 22);
-  add(8, 'left', 'box', -C.clad - 62, 400, W * .62 - 60, 62, 150, 140);
-  const ventY = yf + 600, vz = T + C.line + 160;
+  const hx = (T + lin + d0) / 2, cy = yf + 150;
+  add(8, 'left', 'cable', -1500, 4, W * .62, 1500 - ce - 12, 22, 22); add(8, 'left', 'cable', -ce - 24, 4, W * .62, 22, 420, 22);
+  add(8, 'left', 'box', -ce - 62, 400, W * .62 - 60, 62, 150, 140);
+  const ventY = yf + 600, vz = T + lin + 160;
   wb('front', hx - 55, hx + 55, yf + 60, yf + 170, -44, T + 40, 'hole', 8); wb('right', vz - 55, vz + 55, ventY - 55, ventY + 55, -44, T + 40, 'hole', 8);
   // 9. утеплитель
-  const [i0, i1] = s.v === 'full' ? [46, H - 24] : s.v === 'slim' ? [24, 86] : [3, 66];
+  const [i0, i1] = solid ? [0, 0] : s.v === 'full' ? [46, H - 24] : s.v === 'slim' ? [24, 86] : [3, 66];
   let insA = 0;
-  const ins = (side, u0, u1, y0, y1) => { if (u1 - u0 > 60 && y1 - y0 > 40) { wb(side, u0 + 2, u1 - 2, y0 + 2, y1 - 2, i0, i1, 'wool', 9); insA += (u1 - u0) * (y1 - y0) / 1e6; } };
+  const ins = (side, u0, u1, y0, y1) => { if (!solid && u1 - u0 > 60 && y1 - y0 > 40) { wb(side, u0 + 2, u1 - 2, y0 + 2, y1 - 2, i0, i1, 'wool', 9); insA += (u1 - u0) * (y1 - y0) / 1e6; } };
   ins('back', 0, D, yp, yp + hb); ins('left', T, W - T, yp, yp + hf); ins('right', T, W - T, yp, yp + hf); seg.forEach(q => ins('front', q[0], q[1], yp, yp + hf)); ins('front', d0, d1, yp + dh + 69, yp + hf);
   add(9, 'roof', 'wool', 0, 2, 0, D, 80, W, { r: 1 });
   const roofA = D * W / 1e6, floorA = roofA, doorA = glass ? 0 : dw * dh / 1e6;
@@ -186,20 +214,20 @@ function build(s) {
   const inn = (side, ph, mat, t0, t1) => {
     wb(side, T, (side === 'back' || side === 'front' ? D : W) - T, yp, yp + (side === 'back' ? hb : hf) - 2, t0, t1, mat, ph);
   };
-  inn('back', 10, 'foil', T, T + 1.5); inn('left', 10, 'foil', T, T + 1.5); inn('right', 10, 'foil', T, T + 1.5);
-  wb('front', T, d0, yp, yp + hf, T, T + 1.5, 'foil', 10); wb('front', d0, d1, yp + dh, yp + hf, T, T + 1.5, 'foil', 10);
+  if (!solid) { inn('back', 10, 'foil', T, T + 1.5); inn('left', 10, 'foil', T, T + 1.5); inn('right', 10, 'foil', T, T + 1.5);
+  wb('front', T, d0, yp, yp + hf, T, T + 1.5, 'foil', 10); wb('front', d0, d1, yp + dh, yp + hf, T, T + 1.5, 'foil', 10); }
   add(10, 'roof', 'foil', T, -3, T, D - 2 * T, 2, W - 2 * T, { r: 1 });
-  const foilA = (2 * (D - 2 * T + W - 2 * T) * (hf + hb) / 2 + (D - 2 * T) * (W - 2 * T)) / 1e6;
+  const foilA = ((solid ? 0 : 2 * (D - 2 * T + W - 2 * T) * (hf + hb) / 2) + (D - 2 * T) * (W - 2 * T)) / 1e6;
   // 11. рейка, вагонка, доски пола
-  const a = T + 1.5, b = T + 22, c = T + C.line;
+  const a = T + 1.5, b = T + 22, c = T + lin;
   const panel = (side, u0, u1, y0, h) => {
     const m = Math.max(2, Math.round(h / 550) + 1);
     for (let i = 0; i < m; i++) { const y = y0 + 10 + i * (h - 68) / (m - 1); wb(side, u0, u1, y, y + 48, a, b, 'lath', 11); cuts.lath.push(u1 - u0); }
     const n = Math.max(1, Math.ceil((u1 - u0) / 88)), w = (u1 - u0) / n;
     for (let i = 0; i < n; i++) { wb(side, u0 + i * w, u0 + (i + 1) * w - 3, y0, y0 + h, b, c, 'pine', 11); cuts.line.push(h); }
   };
-  panel('back', c, D - c, yf, hb - 18 - 34); panel('left', c, W - c, yf, hf - 18 - 34); panel('right', c, W - c, yf, hf - 18 - 34);
-  panel('front', c, d0, yf, hf - 52); if (hf - dh > 110) panel('front', d0, d1, yp + dh, hf - dh - 34);
+  if (!solid) { panel('back', c, D - c, yf, hb - 18 - 34); panel('left', c, W - c, yf, hf - 18 - 34); panel('right', c, W - c, yf, hf - 18 - 34);
+  panel('front', c, d0, yf, hf - 52); if (hf - dh > 110) panel('front', d0, d1, yp + dh, hf - dh - 34); }
   const nc = Math.ceil(Li / 88);
   for (let i = 0; i < nc; i++) { add(11, 'roof', 'pine', c + i * Li / nc, -34, c, Li / nc - 3, 12, Wi, { r: 1 }); cuts.line.push(Wi); }
   for (let i = 0; i < 3; i++) { add(11, 'roof', 'lath', c, -22, c + 20 + i * (Wi - 90) / 2, Li, 20, 48, { r: 1 }); cuts.lath.push(Li); }
@@ -221,10 +249,10 @@ function build(s) {
   for (const y of [260, 480]) add(13, '', 'aspen', sx - 40, cy + y - 60, sz - 28, C.stoveW + 80, 60, 20);
   add(13, '', 'stone', hx - 150, yf, W - c - 300, 300, 12, 300);
   add(13, '', 'led', c, by - 36, c + bd - 14, Li, 10, 10); add(13, '', 'led', c, by + 235, c + 6, Li, 10, 10);
-  wb('right', vz - 70, vz + 70, ventY - 63, ventY + 63, c, c + 16, 'pine2', 13); wb('front', hx - 80, hx + 80, yf + 40, yf + 200, -48, -40, 'steel', 13); wb('right', vz - 80, vz + 80, ventY - 80, ventY + 80, -48, -40, 'steel', 13);
+  wb('right', vz - 70, vz + 70, ventY - 63, ventY + 63, c, c + 16, 'pine2', 13); wb('front', hx - 80, hx + 80, yf + 40, yf + 200, gt, gt + 8, 'steel', 13); wb('right', vz - 80, vz + 80, ventY - 80, ventY + 80, gt, gt + 8, 'steel', 13);
 
   // печь и электричество
-  const vol = Li * Wi * Ha / 1e9, eff = vol + (glass ? 1.31 * 1.2 : 0), stove = eff < 2 ? 'BC23' : 'BC35', kw = eff < 2 ? 2.3 : 3.5;
+  const vol = Li * Wi * Ha / 1e9, eff = vol * (solid ? 1.5 : 1) + (glass ? 1.31 * 1.2 : 0), stove = eff < 2 ? 'BC23' : 'BC35', kw = eff < 2 ? 2.3 : 3.5;
   const amp = kw * 1000 / 230, drop = 2 * s.cable * .0175 * amp / 2.5 / 230 * 100;
   const pass = Wi - bd - C.stoveD - C.guard, seat = Li / 2, stoveRoom = d0 - c - C.stoveW;
   const warn = [];
@@ -235,27 +263,39 @@ function build(s) {
   if (stoveRoom < 60) warn.push(['bad', 'Печь не помещается рядом с дверью.']);
   if (Hf < 1700) warn.push(['bad', `Высота внутри ${Math.round(Hf / 10)} см, а печи нужно минимум 170 см.`]);
   if (!doorOk) warn.push([glass ? 'bad' : 'mid', glass ? `Стеклянная дверь 69 × 189 не влезает по высоте: не хватает ${Math.ceil((want - hf + 69) / 10)} см. Поднимите высоту или возьмите самодельную.` : `Проём двери получается ${Math.round(dh / 10)} см высотой.`]);
-  if (eff > 4.5) warn.push(['bad', 'Объём больше 4,5 м³: печь 3,5 кВт не справится.']);
+  if (eff > 4.5) warn.push(['bad', (solid ? 'Для бруса без утепления Harvia считает объём × 1,5, и выходит больше 4,5 м³: печь 3,5 кВт не справится. Уменьшите баню.' : 'Объём больше 4,5 м³: печь 3,5 кВт не справится.')]);
   const verdict = warn.some(w => w[0] === 'bad') ? 'bad' : warn.length ? 'mid' : 'ok';
 
   // зеркалим по длине: дверь слева, печь, кабель и приток справа, вытяжка слева
   for (const p of parts) p.x = D - p.x;
   // паллеты
-  const nPal = packPallets(pcs, L, P), nClad = s.clad === 'pallet' ? Math.ceil(cladA / (.6 * L * P / 1e6)) : 0;
+  const nPal = packPallets(pcs, L, P), nClad = s.clad === 'pallet' && !solid ? Math.ceil(cladA / (.6 * L * P / 1e6)) : 0;
   // покупки
   const n = (k, S) => boards(cuts[k], S), up = Math.ceil, hb_ = 'https://www.hornbach.nl/p/', items = [];
   const it = (ph, cat, name, qty, unit, price, shop, url, note = '') => { if (qty > 0) items.push({ ph, cat, name, qty, unit, price, shop, url, note, sum: qty * price }); };
   const H_ = 'Hornbach', A_ = 'Azalp';
   it(1, 'Основание', 'Плитка бетонная 30 × 30 × 4,5 см', n1 * n2 + 1, 'шт', 1.15, H_, hb_ + 'excluton-betontegel-met-facet-grijs-30-x-30-x-4-5-cm/8114780/', 'Плюс одна под печь. Только в магазине.');
-  it(3, 'Дерево', 'Брусок строганый 44 × 69 × 2400', n('s69', 2400), 'шт', 4.3, H_, hb_ + 'konsta-vuren-balk-geschaafd-44-x-69-x-ca-2400-mm/5185888/', pw ? 'Стойки двери, обвязка, опоры полка.' : 'Каркас стен, дверь, опоры полка.');
+  it(3, 'Дерево', 'Брусок строганый 44 × 69 × 2400', n('s69', 2400), 'шт', 4.3, H_, hb_ + 'konsta-vuren-balk-geschaafd-44-x-69-x-ca-2400-mm/5185888/', pw || solid ? 'Стойки двери, обвязка, опоры полка.' : 'Каркас стен, дверь, опоры полка.');
   it(3, 'Дерево', 'Брусок строганый 44 × 44 × 2400', n('s44', 2400), 'шт', 3.55, H_, hb_ + 'konsta-vuren-balk-geschaafd-44-x-44-x-ca-2400-mm/5185884/', 'Углы обшивки, рама двери, ступенька' + (s.v === 'slim' ? ', стойки к паллетам.' : '.'));
+  if (solid) {
+    const tu = { 44: ['44-x-44-x-ca-2400-mm/5185884/', 3.55], 69: ['44-x-69-x-ca-2400-mm/5185888/', 4.3], 94: ['44-x-94-x-ca-2400-mm/5185894/', 6.4] }[T];
+    it(3, 'Дерево', `Брус стен строганый 44 × ${T} × 2400`, n('tim', 2400), 'шт', tu[1], H_, hb_ + 'konsta-vuren-balk-geschaafd-' + tu[0], `Стена толщиной ${T / 10} см, ряд высотой 4,4 см. Выбирайте прямые и сухие.`);
+    it(3, 'Крепёж', 'Шпилька M10, 2 м', nRod * 2, 'шт', 3.6, H_, hb_ + 'dresselhaus-draadeind-m10x2-m-din-976-galv-verzinkt/7420219/', 'По две на высоту, соединить длинной гайкой или нарастить гайками. Только онлайн.');
+    it(3, 'Крепёж', 'Гайка M10, 100 шт', 1, 'пач.', 6, H_, hb_ + 'reyher-zeskantmoer-m10-din-934-galv-verzinkt-100-stuks/10316867/');
+    it(3, 'Крепёж', 'Шайба широкая 10,5 × 30, 100 шт', 1, 'пач.', 6.35, H_, hb_ + 'reyher-carrosseriering-o10-5x30-mm-galv-verzinkt-100-stuks/10317074/');
+    const metres = cuts.tim.reduce((a, b) => a + b, 0) / 1000;
+    it(3, 'Тепло', 'Уплотнительная лента Soudaband BG1 15/3-7, 8 м', up(metres / 8), 'рул.', 6.45, H_, hb_ + 'soudal-soudaband-bg1-15-3-7/12731243/', 'Между рядами с наружной стороны, чтобы не дуло. Внутрь клей и ленту не ставить.');
+  }
+  it(1, 'Стык с сараем', 'Полоса EPDM 0,30 × 20 м', 1, 'рул.', 37.9, H_, hb_ + 'premiumfol-epdm-0-5mm-0-30-x-20-meter/6851138/', 'Отсечка на плитках под паллетами и фартук по низу задней стены.');
+  it(1, 'Стык с сараем', 'Пропитка для кирпича Bostik A505, паропроницаемая, 5 л', 1, 'шт', 34.35, H_, hb_ + 'bostik-tec-a505-gevel-impregneermiddel-5-l/10724891/');
+  it(4, 'Стык с сараем', 'Заменитель свинца Fast Flash 0,28 × 5 м', 1, 'рул.', 95.8, H_, hb_ + 'premiumfol-fast-flash-loodvervanger-0-28-x-5-m/6851139/', 'Фартук от кирпича на крышу. Остаток большой: если продают метрами, возьмите 2 м.');
   it(4, 'Крыша', 'Стропила 44 × 94 × 2400', n('s94', 2400), 'шт', 6.4, H_, hb_ + 'konsta-vuren-balk-geschaafd-44-x-94-x-ca-2400-mm/5185894/');
   it(4, 'Крыша', 'Фанера underlayment 18 мм, 244 × 122', up(xl * rl / 1e6 / 2.5), 'лист', 53.5, H_, hb_ + 'stabiofloor-underlayment-tong-groef-244x122-cm-18-mm/12630362/', 'Только снаружи, под кровлю.');
   it(4, 'Крыша', 'EPDM 1,2 мм, рулон 3,5 м шириной', up((Math.min(xl, rl) + 150) / 100) / 10, 'пог. м', 47.08, H_, hb_ + 'premiumfol-epdm-1-20mm-dakbedekking-breedte-350cm-van-de-rol/10469419/', 'Одно полотно без швов. Клей спросите к этой же плёнке.');
   it(4, 'Крыша', 'Клей для EPDM, 1 л', 1, 'шт', 19.95, H_, hb_ + 'premiumfol-epdm-bonding-adhesive-1-liter/12218370/');
   it(4, 'Крыша', 'Кромка алюминиевая 35 × 35, 2,5 м', up((xl + 2 * rl) / 2500), 'шт', 7.8, H_, hb_ + 'daktrim-aluminium-35-x-35-mm-lengte-2500-mm/5578647/');
-  it(5, 'Наружные стены', 'Мембрана паропроницаемая Miofol 125G, 1,5 × 25 м', 1, 'рул.', 60.95, H_, hb_ + 'miofol-125g-waterkerende-dampdoorlatende-folie-1-5x25m/7049802/');
-  if (s.clad === 'buy') it(6, 'Наружные стены', 'Доска еловая без пропитки 18 × 144 × 3600', n('clad', 3600), 'шт', 11.88, H_, hb_ + 'konsta-vuren-plank-geschaafd-18-x-144-x-ca-3600-mm/5185872/', 'Продаётся как внутренняя: снаружи её защищают обжиг и масло.');
+  if (!solid) it(5, 'Наружные стены', 'Мембрана паропроницаемая Miofol 125G, 1,5 × 25 м', 1, 'рул.', 60.95, H_, hb_ + 'miofol-125g-waterkerende-dampdoorlatende-folie-1-5x25m/7049802/');
+  if (!solid && s.clad === 'buy') it(6, 'Наружные стены', 'Доска еловая без пропитки 18 × 144 × 3600', n('clad', 3600), 'шт', 11.88, H_, hb_ + 'konsta-vuren-plank-geschaafd-18-x-144-x-ca-3600-mm/5185872/', 'Продаётся как внутренняя: снаружи её защищают обжиг и масло.');
   it(6, 'Наружные стены', 'Горелка CFH CW3300', 1, 'шт', 29.95, H_, hb_ + 'cfh-onkruidbrander-cw3300-inclusief-opzetstuk/10206624/', 'Баллон докупается отдельно.');
   it(6, 'Наружные стены', 'Льняное масло варёное, 1 л', 1, 'шт', 8.95, H_, hb_ + 'bleko-gekookte-lijnolie-1-l/4139243/', 'Промасленные тряпки сушите расправленными на улице: в комке они самовозгораются.');
   if (glass) it(7, 'Дверь', 'Дверь стеклянная Sawo Mica 69 × 189', 1, 'шт', 441.1, 'BouwJeEigenSauna', 'https://www.bouwjeeigensauna.com/products/saunadeur-mica-diverse-kleuren-glas');
@@ -280,10 +320,10 @@ function build(s) {
   else { it(8, 'Электрика', 'Удлинитель CEE 16 А, 3 × 2,5 мм², 10 м', 1, 'шт', 36.4, 'Vekto', 'https://www.vekto.nl/cee-verlengkabel-3-polig-16a-3x2-5mm-10-meter-ip44-h07rn-f'); it(8, 'Электрика', 'Розетка CEE 3-полюсная 16 А', 1, 'шт', 5.95, H_, hb_ + 'pce-cee-wandcontactdoos-3-polig-16a/2723764/'); it(8, 'Электрика', 'Вилка приборная CEE 16 А на сауну', 1, 'шт', 5.5, H_, hb_ + 'pce-cee-apparatenstekker-16a-3-polig/8047923/'); }
   if (s.v === 'full') it(3, 'Крепёж', 'Шуруп 8 × 160, 50 шт', 2, 'пач.', 26.95, H_, hb_ + 'heco-topix-plus-universele-schroef-8-0x160-mm-tellerkop-torx-t40-deeldraad-blauw-verzinkt-50-stuks/10434515/', 'Стягивать паллеты между собой.');
   if (s.v === 'slim') it(3, 'Крепёж', 'Шуруп 8 × 100, 50 шт', 1, 'пач.', 15.95, H_, hb_ + 'heco-topix-plus-universele-schroef-8-0x100-mm-tellerkop-torx-t40-voldraad-blauw-verzinkt-50-stuks/10434656/');
-  it(3, 'Крепёж', 'Шуруп 5 × 80, 100 шт', pw ? 1 : 2, 'пач.', 13.8, H_, hb_ + 'heco-topix-plus-universele-schroef-5-0x80-mm-platverzonken-kop-met-freesholtes-torx-t20-deeldraad-blauw-verzinkt-100-stuks/10660048/');
-  it(3, 'Крепёж', 'Уголок усиленный 90 × 90 × 60', 16, 'шт', 1.15, H_, hb_ + 'gb-hoekanker-met-ril-90x90x60-mm-verzinkt/4118508/');
-  it(6, 'Крепёж', 'Шуруп нержавеющий 4 × 50, 200 шт', up(cuts.clad.length * 4 / 200), 'пач.', 31.75, H_, hb_ + 'heco-topix-plus-universele-schroef-4-0x50-mm-platverzonken-kop-met-freesholtes-torx-t20-deeldraad-rvs-a2-200-stuks/10434563/', 'Наружная обшивка.');
+  it(3, 'Крепёж', 'Шуруп 5 × 80, 100 шт', solid ? up(nLog * 3 / 100) : pw ? 1 : 2, 'пач.', 13.8, H_, hb_ + 'heco-topix-plus-universele-schroef-5-0x80-mm-platverzonken-kop-met-freesholtes-torx-t20-deeldraad-blauw-verzinkt-100-stuks/10660048/');
+  if (!solid) it(3, 'Крепёж', 'Уголок усиленный 90 × 90 × 60', 16, 'шт', 1.15, H_, hb_ + 'gb-hoekanker-met-ril-90x90x60-mm-verzinkt/4118508/');
+  if (!solid) it(6, 'Крепёж', 'Шуруп нержавеющий 4 × 50, 200 шт', up(cuts.clad.length * 4 / 200), 'пач.', 31.75, H_, hb_ + 'heco-topix-plus-universele-schroef-4-0x50-mm-platverzonken-kop-met-freesholtes-torx-t20-deeldraad-rvs-a2-200-stuks/10434563/', 'Наружная обшивка.');
   it(11, 'Крепёж', 'Шуруп нержавеющий 4 × 40, 200 шт', 2, 'пач.', 15.4, H_, hb_ + 'schafer-peters-universele-schroef-4-0x40-mm-platverzonken-kop-met-freesholtes-torx-t20-deeldraad-rvs-a2-200-stuks/12051707/', 'Рейка, вагонка, пол, полок (снизу).');
-  return { s, T, D, W, outD: D + 80, outW: W + 80, outH: s.h, Li, Wi, Hb, Hf, Ha, vol, eff, stove, kw, amp, drop, pass, seat, bd, dh, dw, doorOk, warn, verdict, nPal, nClad, nFloor: packPallets(fl, L, P), parts, cuts, items, total: items.reduce((q, i) => q + i.sum, 0), yp, hb, hf, hx, cladA };
+  return { s, T, D, W, outD: D + 2 * ce, outW: W + 2 * ce, outH: s.h, Li, Wi, Hb, Hf, Ha, vol, eff, stove, kw, amp, drop, pass, seat, bd, dh, dw, doorOk, warn, verdict, nPal, nClad, nFloor: packPallets(fl, L, P), parts, cuts, items, total: items.reduce((q, i) => q + i.sum, 0), yp, hb, hf, hx, cladA };
 }
-if (typeof module !== 'undefined') module.exports = { build, VAR, PH, C };
+if (typeof module !== 'undefined') module.exports = { build, VAR, PH, C, phase };
