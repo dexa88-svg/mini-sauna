@@ -32,7 +32,7 @@ function makeScene(box) {
   let m = null, ph = 1, cut = false, raf = 0, t0 = 0, sets = [];
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const pose = (p, dy) => {
-    const th = m.s && C.slope * Math.PI / 180;
+    const th = m.ang;
     if (p.r) { const y = p.y, z = p.z; V.set(p.x, m.yp + m.hb + y * Math.cos(th) - z * Math.sin(th), y * Math.sin(th) + z * Math.cos(th)); E.set(th, 0, 0); }
     else { V.set(p.x, p.y, p.z); E.set(p.rx ? th : 0, p.ry || 0, 0); }
     V.x -= m.D / 2; V.z -= m.W / 2; V.multiplyScalar(.001); V.y += dy; S.set(p.w, p.h, p.d).multiplyScalar(.001);

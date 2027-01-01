@@ -1,5 +1,5 @@
 // Расчёт бани: размеры, раскладка паллет, 3D-детали и количество материалов. Все размеры в мм.
-const C = { base: 45, clad: 40, line: 34, roof: 117, slope: 3, floor: 18, raft: 94, over: 60, stoveW: 280, stoveD: 295, stoveH: 505, guard: 30 };
+const C = { base: 45, clad: 40, line: 34, roof: 117, rise: 69, floor: 18, raft: 94, over: 60, stoveW: 280, stoveD: 295, stoveH: 505, guard: 30 };
 const PH = ['Основание', 'Пол', 'Стены', 'Крыша', 'Мембрана', 'Обожжённая обшивка', 'Дверь', 'Кабель и отверстия', 'Утеплитель', 'Фольга', 'Вагонка и доски пола', 'Полок', 'Печь, свет, решётки'];
 const VAR = {
   full: { name: 'Целые паллеты', w: 1400, d: 1500, h: 2300 },
@@ -67,8 +67,8 @@ function build(s) {
   const mD = s.d - 2 * ce, mW = s.w - 2 * ce;
   let D = mD, W = mW;
   if (s.fit === 'whole') { D = combo(mD, L, P); W = pw ? combo(mW - 2 * T, L, P) + 2 * T : combo(mW, L, P); }
-  const tan = Math.tan(C.slope * Math.PI / 180), yp = C.base + H, yf = yp + C.floor;
-  const hb = s.h - C.roof - yp, hf = hb - W * tan, top = z => yp + hb - z * tan;
+  const tan = C.rise / W, yp = C.base + H, yf = yp + C.floor;
+  const hb = s.h - C.roof - yp, hf = hb - C.rise, top = z => yp + hb - z * tan;
   const Li = D - 2 * (T + lin), Wi = W - 2 * (T + lin);
   const Hb = hb - C.line - C.floor - (T + lin) * tan, Hf = hf - C.line - C.floor + (T + lin) * tan, Ha = (Hb + Hf) / 2;
   const parts = [], cuts = { s94: [], s69: [], s44: [], tim: [], clad: [], lath: [], line: [], floor: [], slat: [] }, pcs = [];
@@ -110,16 +110,15 @@ function build(s) {
     const log = (side, u0, u1, y, h) => { if (u1 - u0 < 60) return; wb(side, u0, u1, y, y + h - 1.5, 0, T, 'stud', 3); cuts.tim.push(u1 - u0); nLog++; };
     for (let i = 0, y = yp; y < yp + hb - 8; i++, y += 44) {
       const h = Math.min(44, yp + hb - y), e = i % 2 ? T : 0;
-      if (y < yp + hb - 20) log('back', e, D - e, y, h);
-      const zmax = Math.min(W, (yp + hb - y - h) / tan);
-      for (const side of ['left', 'right']) log(side, T - e, Math.min(zmax, W - T + e), y, h);
-      if (y >= yp + hf - 8) continue;
+      if (y >= yp + hf - 8) break;
+      log('back', e, D - e, y, Math.min(h, yp + hf - y));
+      for (const side of ['left', 'right']) log(side, T - e, W - T + e, y, Math.min(h, yp + hf - y));
       const fh = Math.min(h, yp + hf - y);
       if (y < yp + dh + 69) { log('front', e, d0 - 44, y, fh); log('front', d1 + 44, D - e, y, fh); } else log('front', e, D - e, y, fh);
     }
     nRod = 8;
     for (const [x, z] of [[T / 2, T / 2], [D - T / 2, T / 2], [T / 2, W - T / 2], [D - T / 2, W - T / 2], [D / 2, T / 2], [T / 2, W / 2], [D - T / 2, W / 2], [d0 - 90, W - T / 2]]) {
-      const yt = top(z);
+      const yt = yp + hf;
       add(3, z > W - T ? 'front' : '', 'steel', x - 6, yp, z - 6, 12, yt - yp + 14, 12); add(3, z > W - T ? 'front' : '', 'steel', x - 20, yt, z - 20, 40, 8, 40);
     }
   } else if (pw) {
@@ -133,22 +132,26 @@ function build(s) {
       if (u1 - u0 > 90) for (let i = 0; i <= n; i++) post(side, u0 + i * (u1 - u0 - 44) / n, 44, 88, 44, hf);
     }
     wb('back', 0, D, yp + hf, yp + hb - 2, 0, 69, 'stud', 3); cuts.s69.push(D, D);
-    for (const e of ['left', 'right']) { wb(e, 0, W, yp + hf + (hb - hf) / 2 - 22, yp + hf + (hb - hf) / 2 + 22, 0, 69, 'stud', 3, { rx: 1 }); cuts.s69.push(W); }
   } else {
     for (const [side, u0, u1] of [['back', 0, D], ['front', 0, D], ['left', T, W - T], ['right', T, W - T]]) {
-      const hs = side === 'back' ? hb : hf, sl = side === 'left' || side === 'right', n = Math.ceil((u1 - u0 - 44) / 420);
+      const hs = hf, sl = side === 'left' || side === 'right', n = Math.ceil((u1 - u0 - 44) / 420);
       if (side === 'front') seg.forEach(q => { wb(side, q[0], q[1], yp, yp + 44, 0, 69, 'stud', 3); cuts.s69.push(q[1] - q[0]); });
       else { wb(side, u0, u1, yp, yp + 44, 0, 69, 'stud', 3); cuts.s69.push(u1 - u0); }
-      if (sl) { const m = (u0 + u1) / 2; wb(side, u0, u1, top(m) - 44, top(m), 0, 69, 'stud', 3, { rx: 1 }); } else wb(side, u0, u1, yp + hs - 44, yp + hs, 0, 69, 'stud', 3);
+      wb(side, u0, u1, yp + hs - 44, yp + hs, 0, 69, 'stud', 3);
       cuts.s69.push(u1 - u0);
       for (let i = 0; i <= n; i++) {
         const u = u0 + i * (u1 - u0 - 44) / n;
         if (side === 'front' && u > d0 - 88 && u < d1 + 44 && i < n) continue;
-        const e = sl ? top(u + 44) - 44 : yp + hs - 44;
+        const e = yp + hs - 44;
         wb(side, u, u + 44, yp + 44, e, 0, 69, 'stud', 3); cuts.s69.push(e - yp - 44);
       }
     }
+    wb('back', 0, D, yp + hf, yp + hb - 2, 0, 69, 'stud', 3); cuts.s69.push(D);
   }
+  if (solid) { wb('back', 0, D, yp + hf, yp + hb - 2, 0, T, 'stud', 3); cuts.s69.push(D); }
+  // клинья на боковых стенах: один брусок, распиленный по диагонали, даёт оба
+  for (const side of ['left', 'right']) for (let i = 0; i < 6; i++) wb(side, 0, W * (1 - (i + .5) / 6), yp + hf + i * C.rise / 6, yp + hf + (i + 1) * C.rise / 6, 0, 69, 'stud', 4);
+  cuts.s69.push(W);
   const jt = pw || solid ? T : 69;
   for (const u of [d0 - 44, d1]) { wb('front', u, u + 44, yp, yp + hf - (pw || solid ? 0 : 44), pw ? -.5 : 0, jt, 'stud', 3); cuts.s69.push(hf); if (s.v === 'full') cuts.s69.push(hf); }
   wb('front', d0, d1, yp + dh, yp + dh + 69, 0, jt, 'stud', 3); cuts.s69.push(dw, dw);
@@ -173,14 +176,15 @@ function build(s) {
     const soot = (side, u0, u1, y, y1) => wb(side, u0, u1, y, y1, -3, -.5, 'char', 6);
     soot('back', 0, D, yp, yp + hb); soot('left', 0, W, yp, yp + hf); soot('right', 0, W, yp, yp + hf); seg.forEach(q => soot('front', q[0], q[1], yp, yp + hf)); soot('front', d0, d1, yp + dh, yp + hf);
   } else for (const side of ['back', 'left', 'right', 'front']) {
-    const sl = side === 'left' || side === 'right', ym = side === 'front' ? yp + hf : yp + hb, e = C.clad;
+    const sl = side === 'left' || side === 'right', ym = side === 'back' ? yp + hb : yp + hf, e = C.clad;
     for (let y = y5; y < ym - 20; y += ex) {
       const h = Math.min(ex, ym - y);
-      if (sl) { const z = Math.min(W, (yp + hb - y - h * .6) / tan); if (z > 60) plank(side, 0, z, y, h); }
+      if (sl) plank(side, 0, W, y, h);
       else if (side === 'front' && y + h > yp + 20 && y < yp + dh - 10) { plank(side, 0, d0, y, h); plank(side, d1, D, y, h); if (y + h > yp + dh + 12) plank(side, d0, d1, yp + dh, y + h - yp - dh); }
       else plank(side, 0, D, y, h);
     }
-    if (sl) { wb(side, 0, W, top(W / 2) - 150, top(W / 2) - 4, -40, -36, 'char2', 6, { rx: 1 }); cuts.clad.push(W); }
+    if (sl) for (let i = 0; i < 4; i++) wb(side, 0, W * (1 - (i + .5) / 4), ym + i * C.rise / 4, ym + (i + 1) * C.rise / 4, -36, -14, 'char', 6);
+    if (side === 'left') cuts.clad.push(W);
     if (side === 'back' || side === 'front') for (const x of [-e, D]) { add(6, side, 'char2', x, y5, side === 'back' ? -e : W, e, ym - y5, e); cuts.s44.push(ym - y5); }
   }
   // 7. дверь
@@ -324,6 +328,6 @@ function build(s) {
   if (!solid) it(3, 'Крепёж', 'Уголок усиленный 90 × 90 × 60', 16, 'шт', 1.15, H_, hb_ + 'gb-hoekanker-met-ril-90x90x60-mm-verzinkt/4118508/');
   if (!solid) it(6, 'Крепёж', 'Шуруп нержавеющий 4 × 50, 200 шт', up(cuts.clad.length * 4 / 200), 'пач.', 31.75, H_, hb_ + 'heco-topix-plus-universele-schroef-4-0x50-mm-platverzonken-kop-met-freesholtes-torx-t20-deeldraad-rvs-a2-200-stuks/10434563/', 'Наружная обшивка.');
   it(11, 'Крепёж', 'Шуруп нержавеющий 4 × 40, 200 шт', 2, 'пач.', 15.4, H_, hb_ + 'schafer-peters-universele-schroef-4-0x40-mm-platverzonken-kop-met-freesholtes-torx-t20-deeldraad-rvs-a2-200-stuks/12051707/', 'Рейка, вагонка, пол, полок (снизу).');
-  return { s, T, D, W, outD: D + 2 * ce, outW: W + 2 * ce, outH: s.h, Li, Wi, Hb, Hf, Ha, vol, eff, stove, kw, amp, drop, pass, seat, bd, dh, dw, doorOk, warn, verdict, nPal, nClad, nFloor: packPallets(fl, L, P), parts, cuts, items, total: items.reduce((q, i) => q + i.sum, 0), yp, hb, hf, hx, cladA };
+  return { s, T, D, W, outD: D + 2 * ce, outW: W + 2 * ce, outH: s.h, Li, Wi, Hb, Hf, Ha, vol, eff, stove, kw, amp, drop, pass, seat, bd, dh, dw, doorOk, warn, verdict, ang: Math.atan(tan), nPal, nClad, nFloor: packPallets(fl, L, P), parts, cuts, items, total: items.reduce((q, i) => q + i.sum, 0), yp, hb, hf, hx, cladA };
 }
 if (typeof module !== 'undefined') module.exports = { build, VAR, PH, C, phase };
