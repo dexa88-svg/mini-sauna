@@ -1,5 +1,5 @@
 // Расчёт бани: размеры, раскладка паллет, 3D-детали и количество материалов. Все размеры в мм.
-const C = { base: 45, clad: 40, line: 34, roof: 117, rise: 69, floor: 18, raft: 94, over: 60, stoveW: 280, stoveD: 295, stoveH: 505, guard: 30 };
+const C = { base: 45, clad: 40, line: 34, roof: 117, rise: 44, floor: 18, raft: 94, over: 60, stoveW: 280, stoveD: 295, stoveH: 505, guard: 30 };
 const PH = ['Основание', 'Пол', 'Стены', 'Крыша', 'Мембрана', 'Обожжённая обшивка', 'Дверь', 'Кабель и отверстия', 'Утеплитель', 'Фольга', 'Вагонка и доски пола', 'Полок', 'Печь, свет, решётки'];
 const VAR = {
   full: { name: 'Целые паллеты', w: 1400, d: 1500, h: 2300 },
@@ -131,8 +131,7 @@ function build(s) {
       const n = Math.max(1, Math.ceil((u1 - u0 - 44) / 420));
       if (u1 - u0 > 90) for (let i = 0; i <= n; i++) post(side, u0 + i * (u1 - u0 - 44) / n, 44, 88, 44, hf);
     }
-    wb('back', 0, D, yp + hf, yp + hb - 2, 0, 69, 'stud', 3); cuts.s69.push(D, D);
-  } else {
+      } else {
     for (const [side, u0, u1] of [['back', 0, D], ['front', 0, D], ['left', T, W - T], ['right', T, W - T]]) {
       const hs = hf, sl = side === 'left' || side === 'right', n = Math.ceil((u1 - u0 - 44) / 420);
       if (side === 'front') seg.forEach(q => { wb(side, q[0], q[1], yp, yp + 44, 0, 69, 'stud', 3); cuts.s69.push(q[1] - q[0]); });
@@ -146,12 +145,9 @@ function build(s) {
         wb(side, u, u + 44, yp + 44, e, 0, 69, 'stud', 3); cuts.s69.push(e - yp - 44);
       }
     }
-    wb('back', 0, D, yp + hf, yp + hb - 2, 0, 69, 'stud', 3); cuts.s69.push(D);
   }
-  if (solid) { wb('back', 0, D, yp + hf, yp + hb - 2, 0, T, 'stud', 3); cuts.s69.push(D); }
-  // клинья на боковых стенах: один брусок, распиленный по диагонали, даёт оба
-  for (const side of ['left', 'right']) for (let i = 0; i < 6; i++) wb(side, 0, W * (1 - (i + .5) / 6), yp + hf + i * C.rise / 6, yp + hf + (i + 1) * C.rise / 6, 0, 69, 'stud', 4);
-  cuts.s69.push(W);
+  // все стены одной высоты; уклон даёт один брусок на задней стене у сарая
+  wb('back', 0, D, yp + hf, yp + hb, 0, 44, 'stud', 4); cuts.s44.push(D);
   const jt = pw || solid ? T : 69;
   for (const u of [d0 - 44, d1]) { wb('front', u, u + 44, yp, yp + hf - (pw || solid ? 0 : 44), pw ? -.5 : 0, jt, 'stud', 3); cuts.s69.push(hf); if (s.v === 'full') cuts.s69.push(hf); }
   wb('front', d0, d1, yp + dh, yp + dh + 69, 0, jt, 'stud', 3); cuts.s69.push(dw, dw);
@@ -183,10 +179,10 @@ function build(s) {
       else if (side === 'front' && y + h > yp + 20 && y < yp + dh - 10) { plank(side, 0, d0, y, h); plank(side, d1, D, y, h); if (y + h > yp + dh + 12) plank(side, d0, d1, yp + dh, y + h - yp - dh); }
       else plank(side, 0, D, y, h);
     }
-    if (sl) for (let i = 0; i < 4; i++) wb(side, 0, W * (1 - (i + .5) / 4), ym + i * C.rise / 4, ym + (i + 1) * C.rise / 4, -36, -14, 'char', 6);
-    if (side === 'left') cuts.clad.push(W);
     if (side === 'back' || side === 'front') for (const x of [-e, D]) { add(6, side, 'char2', x, y5, side === 'back' ? -e : W, e, ym - y5, e); cuts.s44.push(ym - y5); }
   }
+  // доска под крышей по бокам: прямая, прибита с уклоном и закрывает клиновидный зазор
+  for (const side of ['left', 'right']) { const y = top(W / 2) - 70; wb(side, -ce, W + ce, y - 70, y + 70, solid ? -22 : -54, solid ? -4 : -36, 'char2', 6, { rx: 1 }); (solid ? cuts.floor : cuts.clad).push(W + 2 * ce); }
   // 7. дверь
   const doorY = yp + 8, dH = dh - 16;
   if (glass) {
