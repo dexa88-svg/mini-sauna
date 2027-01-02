@@ -152,6 +152,9 @@ function build(s) {
   for (const u of [d0 - 44, d1]) { wb('front', u, u + 44, yp, yp + hf - (pw || solid ? 0 : 44), pw ? -.5 : 0, jt, 'stud', 3); cuts.s69.push(hf); if (s.v === 'full') cuts.s69.push(hf); }
   wb('front', d0, d1, yp + dh, yp + dh + 69, 0, jt, 'stud', 3); cuts.s69.push(dw, dw);
   if (pw && hf - dh > 80) { wb('front', d0, d1, yp + hf - 44, yp + hf, 0, jt, 'stud', 3); cuts.s69.push(dw); }
+  // закладные под печь на двух возможных стенах: у двери и на боковой
+  const mounts = [['front', T + lin, d0 - 44], ['left', W - T - lin - 700, W - T - lin]], mh = [C.floor + 250, C.floor + 600];
+  if (!solid) for (const [side, u0, u1] of mounts) for (const h of mh) { wb(side, u0, u1, yp + h - 35, yp + h + 34, T - 44, T, 'brace', 3); cuts.s69.push(u1 - u0); wb(side, u0, u1, yp + h - 24, yp + h + 24, T + 1.5, T + 22, 'brace', 11); cuts.lath.push(u1 - u0); }
   // 4. крыша: координаты местные, от задней верхней кромки, наклон 3°
   const rz = -C.clad, rl = W + 2 * C.clad + C.over, x0 = -C.clad, xl = D + 2 * C.clad, nr = Math.ceil(D / 480);
   for (let i = 0; i <= nr; i++) { add(4, 'roof', 'stud', i * (D - 44) / nr, 0, rz, 44, C.raft, rl, { r: 1 }); cuts.s94.push(rl); }
@@ -243,11 +246,11 @@ function build(s) {
   for (let i = 0; i < 3; i++) { add(12, '', 'aspen', D - c - 480, yf + 378, c + bd - 200 + i * 92, 440, 22, 80); cuts.slat.push(440); }
   for (const x of [D - c - 470, D - c - 94]) for (const z of [c + bd - 196, c + bd + 20]) { add(12, '', 'stud', x, yf, z, 44, 378, 44); cuts.s44.push(378); }
   // 13. печь, свет, решётки
-  const sz = W - c - C.guard - C.stoveD, sx = hx - C.stoveW / 2;
+  const sz = W - c - C.guard - C.stoveD, room = d0 - (T + lin) - C.stoveW, sx = T + lin + (room >= 240 ? room / 2 : Math.max(0, Math.min(120, room - 20)));
   add(13, '', 'stove', sx, cy, sz, C.stoveW, C.stoveH - 60, C.stoveD); add(13, '', 'stove2', sx + 30, cy + 60, sz - 4, C.stoveW - 60, 120, 6);
   for (let i = 0; i < 15; i++) add(13, '', 'rock', sx + 8 + (i % 5) * 53, cy + C.stoveH - 66 + (i * 7 % 4) * 5, sz + 10 + Math.floor(i / 5) * 92, 48, 48, 78, { ry: i });
   for (const y of [260, 480]) add(13, '', 'aspen', sx - 40, cy + y - 60, sz - 28, C.stoveW + 80, 60, 20);
-  add(13, '', 'stone', hx - 150, yf, W - c - 300, 300, 12, 300);
+  add(13, '', 'stone', sx + C.stoveW / 2 - 150, yf, W - c - 300, 300, 12, 300);
   add(13, '', 'led', c, by - 36, c + bd - 14, Li, 10, 10); add(13, '', 'led', c, by + 235, c + 6, Li, 10, 10);
   wb('right', vz - 70, vz + 70, ventY - 63, ventY + 63, c, c + 16, 'pine2', 13); wb('front', hx - 80, hx + 80, yf + 40, yf + 200, gt, gt + 8, 'steel', 13); wb('right', vz - 80, vz + 80, ventY - 80, ventY + 80, gt, gt + 8, 'steel', 13);
 
@@ -261,6 +264,7 @@ function build(s) {
   if (pass < 100) warn.push(['bad', pass > 0 ? `Между полком и ограждением печи всего ${Math.round(pass / 10)} см: ногам слишком близко к печи.` : 'Печь напротив полка не помещается.']);
   else if (pass < 200) warn.push(['mid', `Между полком и ограждением печи ${Math.round(pass / 10)} см: проходить боком, ограждение обязательно.`]);
   if (stoveRoom < 60) warn.push(['bad', 'Печь не помещается рядом с дверью.']);
+  else if (stoveRoom < 140) warn.push(['mid', 'У стены с дверью печь не встаёт с отступом 12 см от угла: вешайте на боковую стену.']);
   if (Hf < 1700) warn.push(['bad', `Высота внутри ${Math.round(Hf / 10)} см, а печи нужно минимум 170 см.`]);
   if (!doorOk) warn.push([glass ? 'bad' : 'mid', glass ? `Стеклянная дверь 69 × 189 не влезает по высоте: не хватает ${Math.ceil((want - hf + 69) / 10)} см. Поднимите высоту или возьмите самодельную.` : `Проём двери получается ${Math.round(dh / 10)} см высотой.`]);
   if (eff > 4.5) warn.push(['bad', (solid ? 'Для бруса без утепления Harvia считает объём × 1,5, и выходит больше 4,5 м³: печь 3,5 кВт не справится. Уменьшите баню.' : 'Объём больше 4,5 м³: печь 3,5 кВт не справится.')]);
@@ -275,7 +279,7 @@ function build(s) {
   const it = (ph, cat, name, qty, unit, price, shop, url, note = '') => { if (qty > 0) items.push({ ph, cat, name, qty, unit, price, shop, url, note, sum: qty * price }); };
   const H_ = 'Hornbach', A_ = 'Azalp';
   it(1, 'Основание', 'Плитка бетонная 30 × 30 × 4,5 см', n1 * n2 + 1, 'шт', 1.15, H_, hb_ + 'excluton-betontegel-met-facet-grijs-30-x-30-x-4-5-cm/8114780/', 'Плюс одна под печь. Только в магазине.');
-  it(3, 'Дерево', 'Брусок строганый 44 × 69 × 2400', n('s69', 2400), 'шт', 4.3, H_, hb_ + 'konsta-vuren-balk-geschaafd-44-x-69-x-ca-2400-mm/5185888/', pw || solid ? 'Стойки двери, обвязка, опоры полка.' : 'Каркас стен, дверь, опоры полка.');
+  it(3, 'Дерево', 'Брусок строганый 44 × 69 × 2400', n('s69', 2400), 'шт', 4.3, H_, hb_ + 'konsta-vuren-balk-geschaafd-44-x-69-x-ca-2400-mm/5185888/', pw || solid ? 'Стойки двери, обвязка, опоры полка' + (solid ? '.' : ', 4 закладные под печь.') : 'Каркас стен, дверь, опоры полка, 4 закладные под печь.');
   it(3, 'Дерево', 'Брусок строганый 44 × 44 × 2400', n('s44', 2400), 'шт', 3.55, H_, hb_ + 'konsta-vuren-balk-geschaafd-44-x-44-x-ca-2400-mm/5185884/', 'Углы обшивки, рама двери, ступенька' + (s.v === 'slim' ? ', стойки к паллетам.' : '.'));
   if (solid) {
     const tu = { 44: ['44-x-44-x-ca-2400-mm/5185884/', 3.55], 69: ['44-x-69-x-ca-2400-mm/5185888/', 4.3], 94: ['44-x-94-x-ca-2400-mm/5185894/', 6.4] }[T];
@@ -306,7 +310,7 @@ function build(s) {
   if (!pw) it(9, 'Тепло', 'Стекловата Isover Rollisol 80 мм, рулон 5,4 м²', up((wall + roofA) * 1.05 / 5.4), 'рул.', 38.15, H_, hb_ + 'isover-rollisol-plus-glaswol-isolatiedeken-rd-2-00-9000x600x80-mm/5995839/', 'Мягкая, поджимается в брусок 69 мм. Бумажную облицовку снимите: рядом печь.');
   it(10, 'Тепло', 'Фольга для сауны, рулон 30 м²', up(foilA * 1.1 / 30), 'рул.', 69.48, A_, 'https://www.azalp.nl/azalp-dampscherm-aluminiumfolie-rol-30-m2.htm');
   it(10, 'Тепло', 'Скотч алюминиевый 50 мм × 50 м', 1, 'шт', 4.15, H_, hb_ + 'maclean-aluminium-tape-50-m-x-50-mm/4111574/', 'Температура на странице не указана: у печи лучше взять скотч для дымоходов.');
-  it(11, 'Внутри', 'Рейка 22 × 48 × 3600', n('lath', 3600), 'шт', 2.3, H_, hb_ + 'konsta-vuren-panlat-ruw-22-x-48-x-3600-mm/5185383/');
+  it(11, 'Внутри', 'Рейка 22 × 48 × 3600', n('lath', 3600), 'шт', 2.3, H_, hb_ + 'konsta-vuren-panlat-ruw-22-x-48-x-3600-mm/5185383/', solid ? '' : 'В том числе подкладки под крепление печи.');
   it(11, 'Внутри', 'Вагонка еловая 12 × 88 × 2100, пачка 10 шт', up(n('line', 2100) / 10), 'пач.', 36.91, H_, hb_ + 'konsta-schroten-vuren-d-x-b-x-l-12-x-88-x-2100-mm-10-stuks/5140402/', 'Отберите доски без смоляных сучков для стены за спиной.');
   it(11, 'Внутри', 'Доска пола 18 × 144 × 3600', n('floor', 3600), 'шт', 11.88, H_, hb_ + 'konsta-vuren-plank-geschaafd-18-x-144-x-ca-3600-mm/5185872/');
   it(12, 'Внутри', 'Планка осиновая для полка 80 × 22 × 2400', n('slat', 2400), 'шт', 19.85, 'BouwJeEigenSauna', 'https://www.bouwjeeigensauna.com/products/banklat-espen-80x22mm', 'Цена на сайте одна на все длины: проверьте в корзине. Срок 2–5 недель.');
