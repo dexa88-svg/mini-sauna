@@ -154,7 +154,16 @@ function build(s) {
   if (pw && hf - dh > 80) { wb('front', d0, d1, yp + hf - 44, yp + hf, 0, jt, 'stud', 3); cuts.s69.push(dw); }
   // закладные под печь на двух возможных стенах: у двери и на боковой
   const mounts = [['front', T + lin, d0 - 44], ['left', W - T - lin - 700, W - T - lin]], mh = [C.floor + 250, C.floor + 600];
-  if (!solid) for (const [side, u0, u1] of mounts) for (const h of mh) { wb(side, u0, u1, yp + h - 35, yp + h + 34, T - 44, T, 'brace', 3); cuts.s69.push(u1 - u0); wb(side, u0, u1, yp + h - 24, yp + h + 24, T + 1.5, T + 22, 'brace', 11); cuts.lath.push(u1 - u0); }
+  // вставки режутся между стойками, а не идут сквозь них
+  const gaps = (side, u0, u1) => {
+    let p;
+    if (pw && s.v !== 'slim') { const um = (u0 + u1) / 2; return [[u0, um - 22], [um + 22, u1]]; }
+    const [a, z] = side === 'front' ? (pw ? [0, d0] : [0, D]) : [T, W - T], n = pw ? Math.max(1, Math.ceil((z - a - 44) / 420)) : Math.ceil((z - a - 44) / 420);
+    p = Array.from({ length: n + 1 }, (_, i) => a + i * (z - a - 44) / n);
+    if (side === 'front') p = [...p.filter(u => u < d0 - 88), d0 - 44];
+    return p.slice(1).map((q, i) => [p[i] + 44, q]).filter(([x, y]) => y - x > 60 && Math.min(y, u1) - Math.max(x, u0) > 100);
+  };
+  if (!solid) for (const [side, u0, u1] of mounts) for (const [x, y] of gaps(side, u0, u1)) for (const h of mh) { wb(side, x, y, yp + h - 35, yp + h + 34, T - 44, T, 'brace', 3); cuts.s69.push(y - x); wb(side, x, y, yp + h - 24, yp + h + 24, T + 1.5, T + 22, 'brace', 11); cuts.lath.push(y - x); }
   // 4. крыша: координаты местные, от задней верхней кромки, наклон 3°
   const rz = -C.clad, rl = W + 2 * C.clad + C.over, x0 = -C.clad, xl = D + 2 * C.clad, nr = Math.ceil(D / 480);
   for (let i = 0; i <= nr; i++) { add(4, 'roof', 'stud', i * (D - 44) / nr, 0, rz, 44, C.raft, rl, { r: 1 }); cuts.s94.push(rl); }
@@ -279,7 +288,7 @@ function build(s) {
   const it = (ph, cat, name, qty, unit, price, shop, url, note = '') => { if (qty > 0) items.push({ ph, cat, name, qty, unit, price, shop, url, note, sum: qty * price }); };
   const H_ = 'Hornbach', A_ = 'Azalp';
   it(1, 'Основание', 'Плитка бетонная 30 × 30 × 4,5 см', n1 * n2 + 1, 'шт', 1.15, H_, hb_ + 'excluton-betontegel-met-facet-grijs-30-x-30-x-4-5-cm/8114780/', 'Плюс одна под печь. Только в магазине.');
-  it(3, 'Дерево', 'Брусок строганый 44 × 69 × 2400', n('s69', 2400), 'шт', 4.3, H_, hb_ + 'konsta-vuren-balk-geschaafd-44-x-69-x-ca-2400-mm/5185888/', pw || solid ? 'Стойки двери, обвязка, опоры полка' + (solid ? '.' : ', 4 закладные под печь.') : 'Каркас стен, дверь, опоры полка, 4 закладные под печь.');
+  it(3, 'Дерево', 'Брусок строганый 44 × 69 × 2400', n('s69', 2400), 'шт', 4.3, H_, hb_ + 'konsta-vuren-balk-geschaafd-44-x-69-x-ca-2400-mm/5185888/', pw || solid ? 'Стойки двери, обвязка, опоры полка' + (solid ? '.' : ', закладные под печь.') : 'Каркас стен, дверь, опоры полка, закладные под печь.');
   it(3, 'Дерево', 'Брусок строганый 44 × 44 × 2400', n('s44', 2400), 'шт', 3.55, H_, hb_ + 'konsta-vuren-balk-geschaafd-44-x-44-x-ca-2400-mm/5185884/', 'Углы обшивки, рама двери, ступенька' + (s.v === 'slim' ? ', стойки к паллетам.' : '.'));
   if (solid) {
     const tu = { 44: ['44-x-44-x-ca-2400-mm/5185884/', 3.55], 69: ['44-x-69-x-ca-2400-mm/5185888/', 4.3], 94: ['44-x-94-x-ca-2400-mm/5185894/', 6.4] }[T];
